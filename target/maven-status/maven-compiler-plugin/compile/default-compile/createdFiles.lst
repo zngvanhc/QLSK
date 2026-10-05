@@ -1,0 +1,8 @@
+com\qlsk\dto\EventDtos$EventUpdateRequest.class
+com\qlsk\controller\FileUploadController.class
+com\qlsk\dto\EventDtos$EventUpdateRequest$EventUpdateRequestBuilder.class
+com\qlsk\entity\RegistrationStatus.class
+com\qlsk\entity\EventStatus.class
+com\qlsk\entity\Role.class
+com\qlsk\QlskApplication.class
+com\qlsk\entity\Role$RoleBuilder.class
