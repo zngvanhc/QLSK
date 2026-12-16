@@ -7,6 +7,16 @@
     <title>Hệ Thống Quản Lý Sự Kiện & Kiểm Soát Tham Dự (QLSK)</title>
     <link rel="stylesheet" href="/css/style.css">
     <style>
+        .home-content {
+            width: 100%;
+            max-width: 1080px;
+        }
+
+        .navbar[hidden] + .home-content {
+            max-width: none;
+            padding-inline: clamp(1rem, 2.75vw, 2rem);
+        }
+
         .hero {
             background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
             color: #ffffff;
@@ -18,7 +28,7 @@
         }
 
         .hero h1 {
-            font-size: 2.75rem;
+            font-size: clamp(1.7rem, 4vw, 2.75rem);
             font-weight: 800;
             margin-bottom: 1rem;
             letter-spacing: -0.5px;
@@ -39,13 +49,11 @@
             display: flex;
             flex-wrap: wrap;
             gap: 0.75rem;
-            max-width: 860px;
-            margin: 0 auto;
         }
 
         .search-input {
-            flex: 2;
-            min-width: 200px;
+            flex: 2 1 15rem;
+            min-width: min(100%, 15rem);
             padding: 0.75rem 1rem;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-sm);
@@ -53,8 +61,8 @@
         }
 
         .search-select {
-            flex: 1;
-            min-width: 150px;
+            flex: 1 1 11rem;
+            min-width: min(100%, 11rem);
             padding: 0.75rem;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-sm);
@@ -64,7 +72,7 @@
 
         .events-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
             gap: 1.75rem;
         }
 
@@ -96,13 +104,6 @@
             overflow: hidden;
         }
 
-        .event-badge-status {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            z-index: 2;
-        }
-
         .event-content {
             padding: 1.25rem;
             display: flex;
@@ -126,6 +127,34 @@
             gap: 0.35rem;
         }
 
+        .event-meta-row {
+            display: grid;
+            grid-template-columns: 1rem minmax(0, 1fr);
+            align-items: start;
+            gap: 0.35rem;
+        }
+
+        .event-meta-icon {
+            text-align: center;
+        }
+
+        .event-badge-status {
+            padding: 0;
+            background: transparent;
+            font-size: inherit;
+            line-height: inherit;
+            white-space: normal;
+        }
+
+        .event-status-icon {
+            display: block;
+            inline-size: 0.45rem;
+            block-size: 0.45rem;
+            margin: 0.48em auto 0;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
         .event-footer {
             margin-top: auto;
             padding-top: 1rem;
@@ -133,6 +162,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
     </style>
 </head>
@@ -143,15 +174,14 @@
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
     </nav>
 
     <!-- MAIN CONTAINER -->
-    <div class="container">
+    <div class="container home-content">
         <!-- HERO SECTION -->
         <section class="hero">
             <h1>Khám Phá & Đăng Ký Sự Kiện</h1>
@@ -195,6 +225,13 @@
     <script src="/js/api.js"></script>
     <script src="/js/auth.js?v=6"></script>
     <script>
+        const eventStatusClasses = {
+            OPEN_FOR_REGISTRATION: 'badge-open',
+            FULL: 'badge-full',
+            ONGOING: 'badge-ongoing',
+            COMPLETED: 'badge-completed',
+        };
+
         async function loadCategories() {
             try {
                 const cats = await apiCall('/categories');
@@ -231,9 +268,7 @@
                 }
 
                 grid.innerHTML = events.map(evt => {
-                    const badgeClass = evt.status === 'OPEN_FOR_REGISTRATION' ? 'badge-open' :
-                        evt.status === 'FULL' ? 'badge-full' :
-                            evt.status === 'ONGOING' ? 'badge-ongoing' : 'badge-completed';
+                    const badgeClass = eventStatusClasses[evt.status] ?? 'badge-completed';
 
                     const bannerContent = evt.bannerUrl
                         ? `<img src="${evt.bannerUrl}" alt="" style="width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;">`
@@ -243,7 +278,6 @@
                         <div class="event-card">
                             <div class="event-banner">
                                 ${bannerContent}
-                                <span class="badge ${badgeClass} event-badge-status">${evt.statusText}</span>
                             </div>
                             <div class="event-content">
                                 <span style="font-size:0.8rem; font-weight:700; color:var(--primary); text-transform:uppercase;">
@@ -251,10 +285,26 @@
                                 </span>
                                 <h3 class="event-title">${evt.title}</h3>
                                 <div class="event-meta">
-                                    <div>📍 ${evt.location}</div>
-                                    <div>⏰ ${formatDateTime(evt.startTime)}</div>
-                                    <div>👥 Còn ${evt.remainingSeats} / ${evt.maxAttendees} chỗ</div>
-                                    <div>⭐ ${evt.averageRating > 0 ? evt.averageRating + ' / 5 (' + evt.feedbackCount + ' đánh giá)' : 'Chưa có đánh giá'}</div>
+                                    <div class="event-meta-row">
+                                        <span class="event-meta-icon" aria-hidden="true">📍</span>
+                                        <span>${evt.location}</span>
+                                    </div>
+                                    <div class="event-meta-row">
+                                        <span class="event-meta-icon" aria-hidden="true">⏰</span>
+                                        <span>${formatDateTime(evt.startTime)}</span>
+                                    </div>
+                                    <div class="event-meta-row">
+                                        <span class="event-meta-icon" aria-hidden="true">👥</span>
+                                        <span>Còn ${evt.remainingSeats} / ${evt.maxAttendees} chỗ</span>
+                                    </div>
+                                    <div class="event-meta-row">
+                                        <span class="event-meta-icon" aria-hidden="true">⭐</span>
+                                        <span>${evt.averageRating > 0 ? evt.averageRating + ' / 5 (' + evt.feedbackCount + ' đánh giá)' : 'Chưa có đánh giá'}</span>
+                                    </div>
+                                    <div class="badge ${badgeClass} event-badge-status event-meta-row">
+                                        <span class="event-meta-icon" aria-hidden="true"><span class="event-status-icon"></span></span>
+                                        <span>${evt.statusText}</span>
+                                    </div>
                                 </div>
                                 <div class="event-footer">
                                     <span style="font-size:0.85rem; color:var(--text-secondary);">BTC: ${evt.organizerName}</span>

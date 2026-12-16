@@ -4,11 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sự Kiện Đã Đăng Ký - QLSK EventHub</title>
+    <title>Sự Kiện Đã Đăng Ký & Tham Gia - Event Manager</title>
     <link rel="stylesheet" href="/css/style.css">
     <style>
+        .registered-events-content {
+            width: 100%;
+            padding-block: clamp(1.25rem, 3vw, 2rem);
+        }
+
         .page-header {
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
         }
 
         .page-title {
@@ -23,7 +28,40 @@
             color: var(--text-secondary);
             font-size: 0.95rem;
             margin: 0;
-            margin-bottom: 1.5rem;
+        }
+
+        /* TAB NAVIGATION */
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.25rem;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.85rem 1.25rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: transparent;
         }
 
         /* FILTER BAR */
@@ -31,9 +69,9 @@
             background: #ffffff;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 1rem 1.25rem;
+            padding: clamp(0.75rem, 2vw, 1.25rem);
             box-shadow: var(--shadow-sm);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -47,12 +85,25 @@
             gap: 1rem;
             flex: 1;
             flex-wrap: wrap;
+            min-width: 0;
         }
 
         .search-box {
             position: relative;
-            flex: 1;
-            min-width: 240px;
+            flex: 1 1 15rem;
+            min-width: min(100%, 15rem);
+        }
+
+        .filter-select {
+            flex: 0 1 11.25rem;
+            min-width: min(100%, 11.25rem);
+        }
+
+        @media (max-width: 36rem) {
+            .search-box,
+            .filter-select {
+                flex-basis: 100%;
+            }
         }
 
         .form-control {
@@ -62,7 +113,7 @@
             color: var(--text-primary);
             background-color: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 5px;
             outline: none;
             transition: all 0.2s ease;
             box-sizing: border-box;
@@ -81,7 +132,6 @@
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-sm);
             overflow: hidden;
-            margin-bottom: 3rem;
         }
 
         .table-wrapper {
@@ -115,6 +165,11 @@
             vertical-align: middle;
         }
 
+        .data-table .table-empty {
+            text-align: center;
+            padding: clamp(1.5rem, 4vw, 2.5rem) 1rem;
+        }
+
         .data-table tbody tr:hover {
             background-color: #f8fafc;
         }
@@ -128,33 +183,52 @@
             transition: color 0.2s;
         }
 
+        .registration-code {
+            color: #000;
+            font-family: monospace;
+            font-size: 0.925rem;
+            font-weight: 400;
+        }
+
         .event-cell-title:hover {
             color: var(--primary);
         }
 
-        .badge-pill {
+        .badge-completed {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* STAR RATING WIDGET */
+        .star-rating-widget {
             display: inline-flex;
-            align-items: center;
             gap: 0.35rem;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 2.3rem;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
         }
 
-        .badge-confirmed {
-            background: #e0e7ff;
-            color: #3730a3;
+        .star-btn {
+            color: #cbd5e1;
+            transition: color 0.15s ease, transform 0.15s ease;
         }
 
-        .badge-checkedin {
-            background: #dcfce7;
-            color: #15803d;
+        .star-btn:hover {
+            transform: scale(1.18);
         }
 
-        .badge-cancelled {
-            background: #fee2e2;
-            color: #b91c1c;
+        .star-btn.active,
+        .star-btn.hovered {
+            color: #f59e0b;
+        }
+
+        .star-rating-hint {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 0.4rem;
+            min-height: 1.25rem;
         }
 
         /* MODAL */
@@ -177,7 +251,7 @@
             background: #ffffff;
             border-radius: var(--radius-lg);
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             box-shadow: var(--shadow-xl);
             overflow: hidden;
             animation: modalFadeIn 0.25s ease-out;
@@ -189,6 +263,7 @@
                 opacity: 0;
                 transform: scale(0.96) translateY(-10px);
             }
+
             to {
                 opacity: 1;
                 transform: scale(1) translateY(0);
@@ -220,7 +295,12 @@
             padding: 0;
         }
 
-        /* TICKET CARD MODAL STYLES (MATCHING MY-TICKETS) */
+        /* TICKET CARD MODAL STYLES */
+        #modal-ticket-container .badge {
+            background: transparent;
+            padding: 0;
+        }
+
         .ticket-card {
             background: #ffffff;
             border-radius: var(--radius-lg);
@@ -276,54 +356,38 @@
             font-weight: 700;
         }
 
-        /* TOAST */
-        #toast {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            z-index: 9999;
-            padding: 0.85rem 1.4rem;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            font-size: 0.95rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-            display: none;
-            transition: all 0.3s ease;
-            max-width: 400px;
-        }
-
-        #toast.success {
-            background-color: #10b981;
-            color: #ffffff;
-        }
-
-        #toast.error {
-            background-color: #ef4444;
-            color: #ffffff;
-        }
     </style>
 </head>
 
 <body>
     <!-- TOAST NOTIFICATION -->
-    <div id="toast"></div>
 
     <!-- NAVBAR -->
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
     </nav>
 
     <!-- MAIN CONTAINER -->
-    <div class="container" style="margin-top:2rem;">
+    <main class="container registered-events-content">
         <div class="page-header">
-            <h1 class="page-title">Sự Kiện Đã Đăng Ký</h1>
-            <p class="page-subtitle">Theo dõi các sự kiện bạn đã đăng ký tham gia, tình trạng check-in, vị trí ghế ngồi và xem lại mã vé.</p>
+            <h1 class="page-title" id="page-heading">Sự Kiện Của Tôi</h1>
+            <p class="page-subtitle" id="page-subheading">Theo dõi các sự kiện bạn đã đăng ký vé, các sự kiện đã tham
+                gia và gửi đánh giá sau khi kết thúc.</p>
+        </div>
+
+        <!-- TABS NAVIGATION -->
+        <div class="tab-nav">
+            <button type="button" class="tab-btn active" id="tab-btn-upcoming" onclick="switchTab('upcoming')">
+                Sự Kiện Đã Đăng Ký
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-attended" onclick="switchTab('attended')">
+                Sự Kiện Đã Tham Gia
+            </button>
         </div>
 
         <!-- FILTER & SEARCH BAR -->
@@ -331,10 +395,11 @@
             <div class="filter-inputs">
                 <div class="search-box">
                     <input type="text" id="search-input" class="form-control"
-                        placeholder="Tìm theo tên sự kiện, mã đăng ký, địa điểm..."
-                        oninput="filterEvents()">
+                        placeholder="Tìm theo tên sự kiện, mã đăng ký, địa điểm..." oninput="filterEvents()">
                 </div>
-                <div style="min-width:180px;">
+
+                <!-- Filter for Tab 1: Status -->
+                <div id="upcoming-filter-box" class="filter-select">
                     <select id="status-filter" class="form-control" onchange="filterEvents()">
                         <option value="ALL">Tất cả trạng thái</option>
                         <option value="CONFIRMED">Đã xác nhận</option>
@@ -342,29 +407,29 @@
                         <option value="CANCELLED">Đã hủy</option>
                     </select>
                 </div>
+
+                <!-- Filter for Tab 2: Feedback status -->
+                <div id="attended-filter-box" class="filter-select" style="display:none;">
+                    <select id="feedback-filter" class="form-control" onchange="filterEvents()">
+                        <option value="ALL">Tất cả đánh giá</option>
+                        <option value="UNREVIEWED">Chưa đánh giá</option>
+                        <option value="REVIEWED">Đã đánh giá</option>
+                    </select>
+                </div>
             </div>
         </div>
 
-        <!-- DATA TABLE -->
+        <!-- DATA TABLE CARD -->
         <div class="table-card">
             <div class="table-wrapper">
                 <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="width:45px; text-align:center;">STT</th>
-                            <th style="white-space:nowrap;">Mã Đăng Ký</th>
-                            <th>Tên Sự Kiện</th>
-                            <th style="white-space:nowrap;">Thời Gian</th>
-                            <th>Địa Điểm</th>
-                            <th style="text-align:center; white-space:nowrap;">Chỗ Ngồi</th>
-                            <th style="text-align:center; white-space:nowrap;">Trạng Thái</th>
-                            <th style="text-align:center; white-space:nowrap; min-width:215px;">Thao Tác</th>
-                        </tr>
+                    <thead id="events-table-head">
+                        <!-- Rendered dynamically depending on tab -->
                     </thead>
                     <tbody id="events-table-body">
                         <tr>
-                            <td colspan="8" style="text-align:center; padding:3rem; color:var(--text-muted);">
-                                Đang tải danh sách sự kiện đã đăng ký...
+                            <td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">
+                                Đang tải danh sách sự kiện...
                             </td>
                         </tr>
                     </tbody>
@@ -372,11 +437,12 @@
             </div>
         </div>
 
-    </div>
+    </main>
 
     <!-- QR CODE DETAIL MODAL -->
     <div id="qr-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width:440px; background:transparent; border:none; box-shadow:none; padding:0;">
+        <div class="modal-content"
+            style="max-width:440px; background:transparent; border:none; box-shadow:none; padding:0;">
             <div class="ticket-card" style="position:relative;">
                 <button type="button" class="modal-close" onclick="closeQrModal()"
                     style="position:absolute; top:14px; right:16px; font-size:1.6rem; color:var(--text-muted); background:none; border:none; cursor:pointer; line-height:1; z-index:10;"
@@ -385,7 +451,74 @@
                     <!-- Dynamically rendered -->
                 </div>
                 <div style="margin-top:1.25rem; width:100%; display:flex; justify-content:center;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="closeQrModal()" style="min-width:110px;">Đóng</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeQrModal()"
+                        style="min-width:110px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVIEW & FEEDBACK MODAL -->
+    <div id="review-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="review-modal-title"
+                    style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-primary);">Đánh Giá Sự Kiện</h3>
+                <button type="button" class="modal-close" onclick="closeReviewModal()" title="Đóng">&times;</button>
+            </div>
+            <div style="padding:1.5rem;">
+                <!-- Event brief info -->
+                <div
+                    style="background:#f8fafc; border:1px solid var(--border-color); border-radius:5px; padding:0.9rem 1rem; margin-bottom:1.25rem;">
+                    <div id="review-event-title"
+                        style="font-weight:700; color:var(--text-primary); font-size:1rem; margin-bottom:0.25rem;">
+                    </div>
+                    <div id="review-event-time" style="font-size:0.825rem; color:var(--text-secondary);"></div>
+                </div>
+
+                <!-- Star Rating Selector -->
+                <div style="text-align:center; margin-bottom:1.35rem;">
+                    <label
+                        style="display:block; font-weight:700; font-size:0.925rem; color:var(--text-primary); margin-bottom:0.5rem;">
+                        Mức độ hài lòng của bạn
+                    </label>
+                    <div class="star-rating-widget" id="star-rating-widget">
+                        <span class="star-btn" data-star="1" onclick="selectModalStar(1)"
+                            onmouseover="hoverModalStar(1)" onmouseout="unhoverModalStar()">★</span>
+                        <span class="star-btn" data-star="2" onclick="selectModalStar(2)"
+                            onmouseover="hoverModalStar(2)" onmouseout="unhoverModalStar()">★</span>
+                        <span class="star-btn" data-star="3" onclick="selectModalStar(3)"
+                            onmouseover="hoverModalStar(3)" onmouseout="unhoverModalStar()">★</span>
+                        <span class="star-btn" data-star="4" onclick="selectModalStar(4)"
+                            onmouseover="hoverModalStar(4)" onmouseout="unhoverModalStar()">★</span>
+                        <span class="star-btn" data-star="5" onclick="selectModalStar(5)"
+                            onmouseover="hoverModalStar(5)" onmouseout="unhoverModalStar()">★</span>
+                    </div>
+                    <div id="modal-star-hint" class="star-rating-hint">5 sao - Rất hài lòng! Tuyệt vời</div>
+                </div>
+
+                <!-- Comment Textarea -->
+                <div style="margin-bottom:1.5rem;">
+                    <label for="review-comment-input"
+                        style="display:block; font-weight:700; font-size:0.9rem; color:var(--text-primary); margin-bottom:0.4rem;">
+                        Nhận xét / Góp ý cho Ban tổ chức:
+                    </label>
+                    <textarea id="review-comment-input" class="form-control" rows="4"
+                        placeholder="Chia sẻ cảm nhận của bạn về chất lượng tổ chức, diễn giả, nội dung chương trình hoặc điều bạn mong muốn cải thiện..."
+                        style="resize:vertical;"></textarea>
+                    <div style="font-size:0.775rem; color:var(--text-muted); margin-top:0.35rem;">
+                        Đánh giá của bạn sẽ giúp Ban tổ chức không ngừng nâng cao chất lượng sự kiện.
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeReviewModal()"
+                        style="min-width:90px;">Hủy</button>
+                    <button type="button" id="btn-submit-modal-review" class="btn btn-primary btn-sm"
+                        onclick="submitModalReview()" style="min-width:145px;">
+                        <span>Gửi Đánh Giá</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -399,32 +532,76 @@
     <script src="/js/api.js"></script>
     <script src="/js/auth.js?v=6"></script>
     <script>
-        requireAuth();
+        requireAuth(['ROLE_ATTENDEE']);
 
         let allTickets = [];
+        let currentTab = 'upcoming'; // 'upcoming' or 'attended'
+        let currentReviewTicket = null;
+        let selectedStar = 5;
+
+        const STAR_HINTS = {
+            1: '1 sao - Rất không hài lòng',
+            2: '2 sao - Chưa hài lòng',
+            3: '3 sao - Bình thường',
+            4: '4 sao - Hài lòng, tổ chức tốt',
+            5: '5 sao - Rất hài lòng! Tuyệt vời'
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
             loadRegisteredEvents();
         });
 
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.className = type;
-            toast.style.display = 'block';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3500);
+        // Check if an event ticket belongs to attended events (only when checked in)
+        function isAttendedTicket(t) {
+            if (t.status === 'CANCELLED') return false;
+            return t.isCheckedIn === true;
+        }
+
+        // Check if event has completed/ended (eligible to submit feedback)
+        function isEventEnded(t) {
+            if (t.eventStatus === 'COMPLETED') return true;
+            if (t.eventEndTime) {
+                const end = new Date(t.eventEndTime);
+                if (end < new Date()) return true;
+            }
+            return false;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+
+            const btnUpcoming = document.getElementById('tab-btn-upcoming');
+            const btnAttended = document.getElementById('tab-btn-attended');
+            const upcomingFilterBox = document.getElementById('upcoming-filter-box');
+            const attendedFilterBox = document.getElementById('attended-filter-box');
+            const searchInput = document.getElementById('search-input');
+
+            if (tab === 'upcoming') {
+                btnUpcoming.classList.add('active');
+                btnAttended.classList.remove('active');
+                upcomingFilterBox.style.display = 'block';
+                attendedFilterBox.style.display = 'none';
+                searchInput.placeholder = 'Tìm theo tên sự kiện, mã đăng ký, địa điểm...';
+            } else {
+                btnUpcoming.classList.remove('active');
+                btnAttended.classList.add('active');
+                upcomingFilterBox.style.display = 'none';
+                attendedFilterBox.style.display = 'block';
+                searchInput.placeholder = 'Tìm kiếm sự kiện đã tham gia, địa điểm...';
+            }
+
+            filterEvents();
         }
 
         async function loadRegisteredEvents() {
             try {
                 allTickets = await apiCall('/registrations/my-tickets');
-                renderTable(allTickets);
+                filterEvents();
             } catch (err) {
+                const columnCount = document.getElementById('events-table-head').rows[0]?.cells.length || 7;
                 document.getElementById('events-table-body').innerHTML = `
                     <tr>
-                        <td colspan="8" style="text-align:center; padding:3rem; color:var(--danger);">
+                        <td colspan="${columnCount}" style="text-align:center; padding:3rem; color:var(--danger);">
                             Lỗi tải danh sách: ${err.message}
                         </td>
                     </tr>
@@ -434,36 +611,76 @@
 
         function filterEvents() {
             const keyword = document.getElementById('search-input').value.trim().toLowerCase();
-            const statusFilter = document.getElementById('status-filter').value;
 
-            const filtered = allTickets.filter(t => {
-                const matchKeyword = !keyword ||
-                    (t.eventTitle && t.eventTitle.toLowerCase().includes(keyword)) ||
-                    (t.registrationCode && t.registrationCode.toLowerCase().includes(keyword)) ||
-                    (t.eventLocation && t.eventLocation.toLowerCase().includes(keyword));
+            if (currentTab === 'upcoming') {
+                const statusFilter = document.getElementById('status-filter').value;
+                const upcomingList = allTickets.filter(t => !isAttendedTicket(t));
 
-                let matchStatus = true;
-                if (statusFilter === 'CONFIRMED') {
-                    matchStatus = t.status === 'CONFIRMED' && !t.isCheckedIn;
-                } else if (statusFilter === 'CHECKED_IN') {
-                    matchStatus = t.isCheckedIn === true;
-                } else if (statusFilter === 'CANCELLED') {
-                    matchStatus = t.status === 'CANCELLED';
-                }
+                const filtered = upcomingList.filter(t => {
+                    const matchKeyword = !keyword ||
+                        (t.eventTitle && t.eventTitle.toLowerCase().includes(keyword)) ||
+                        (t.registrationCode && t.registrationCode.toLowerCase().includes(keyword)) ||
+                        (t.eventLocation && t.eventLocation.toLowerCase().includes(keyword));
 
-                return matchKeyword && matchStatus;
-            });
+                    let matchStatus = true;
+                    if (statusFilter === 'CONFIRMED') {
+                        matchStatus = t.status === 'CONFIRMED' && !t.isCheckedIn;
+                    } else if (statusFilter === 'CHECKED_IN') {
+                        matchStatus = t.isCheckedIn === true;
+                    } else if (statusFilter === 'CANCELLED') {
+                        matchStatus = t.status === 'CANCELLED';
+                    }
 
-            renderTable(filtered);
+                    return matchKeyword && matchStatus;
+                });
+
+                renderUpcomingTable(filtered);
+            } else {
+                const feedbackFilter = document.getElementById('feedback-filter').value;
+                const attendedList = allTickets.filter(t => isAttendedTicket(t));
+
+                const filtered = attendedList.filter(t => {
+                    const matchKeyword = !keyword ||
+                        (t.eventTitle && t.eventTitle.toLowerCase().includes(keyword)) ||
+                        (t.registrationCode && t.registrationCode.toLowerCase().includes(keyword)) ||
+                        (t.eventLocation && t.eventLocation.toLowerCase().includes(keyword));
+
+                    let matchFeedback = true;
+                    if (feedbackFilter === 'UNREVIEWED') {
+                        matchFeedback = !t.hasFeedback;
+                    } else if (feedbackFilter === 'REVIEWED') {
+                        matchFeedback = t.hasFeedback === true;
+                    }
+
+                    return matchKeyword && matchFeedback;
+                });
+
+                renderAttendedTable(filtered);
+            }
         }
 
-        function renderTable(tickets) {
-            const tbody = document.getElementById('events-table-body');
+        // ==========================================
+        // RENDER UPCOMING / ACTIVE EVENTS TABLE
+        // ==========================================
+        function renderUpcomingTable(tickets) {
+            const thead = document.getElementById('events-table-head');
+            thead.innerHTML = `
+                <tr>
+                    <th style="width:45px; text-align:center;">STT</th>
+                    <th style="white-space:nowrap;">Mã Đăng Ký</th>
+                    <th>Tên Sự Kiện</th>
+                    <th style="white-space:nowrap;">Thời Gian</th>
+                    <th>Địa Điểm</th>
+                    <th style="text-align:center; white-space:nowrap;">Chỗ Ngồi</th>
+                    <th style="text-align:center; white-space:nowrap; min-width:215px;">Thao Tác</th>
+                </tr>
+            `;
 
+            const tbody = document.getElementById('events-table-body');
             if (!tickets || tickets.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" style="text-align:center; padding:3rem;">
+                        <td colspan="7" class="table-empty">
                             <p style="font-size:1.05rem; color:var(--text-secondary); margin-bottom:1rem;">
                                 Không tìm thấy sự kiện đã đăng ký nào phù hợp.
                             </p>
@@ -477,15 +694,6 @@
             tbody.innerHTML = tickets.map((t, idx) => {
                 const isCancelled = t.status === 'CANCELLED';
                 const isCheckedIn = t.isCheckedIn;
-
-                let statusBadge = `<span class="badge-pill badge-confirmed">Đã Xác Nhận</span>`;
-                if (isCancelled) {
-                    statusBadge = `<span class="badge-pill badge-cancelled">Đã Hủy</span>`;
-                } else if (isCheckedIn) {
-                    statusBadge = `<span class="badge-pill badge-checkedin">Đã Check-in</span>`;
-                }
-
-                const seatDisplay = t.seatCode ? `<strong style="color:var(--primary); font-size:0.95rem;">${t.seatCode}</strong>` : '<span style="color:var(--text-muted); font-size:0.85rem;">Tự do</span>';
 
                 let actionButtons = `
                     <div style="display:flex; justify-content:center; align-items:center; gap:0.35rem; flex-wrap:nowrap;">
@@ -517,27 +725,152 @@
                     <tr>
                         <td style="text-align:center; font-weight:600; color:var(--text-secondary); white-space:nowrap;">${idx + 1}</td>
                         <td style="white-space:nowrap;">
-                            <strong style="color:var(--primary); font-family:monospace; font-size:0.925rem;">${t.registrationCode}</strong>
+                            <span class="registration-code">${t.registrationCode}</span>
                         </td>
                         <td>
                             <a href="/event-detail.html?id=${t.eventId}" class="event-cell-title">${t.eventTitle}</a>
                             <div style="font-size:0.775rem; color:var(--text-muted);">Đăng ký: ${formatDateTime(t.registeredAt)}</div>
                         </td>
-                        <td style="white-space:nowrap;">
-                            <div style="font-weight:600; font-size:0.85rem;">${formatDateTime(t.eventStartTime)}</div>
-                            <div style="font-size:0.775rem; color:var(--text-muted);">Đến: ${formatDateTime(t.eventEndTime)}</div>
+                        <td style="font-size:0.875rem; white-space:nowrap;">
+                            <div>${formatDateTime(t.eventStartTime)}</div>
+                            <div>Đến: ${formatDateTime(t.eventEndTime)}</div>
                         </td>
                         <td>
                             <span style="font-size:0.875rem;">${t.eventLocation || '--'}</span>
                         </td>
                         <td style="text-align:center; white-space:nowrap;">
-                            ${seatDisplay}
-                        </td>
-                        <td style="text-align:center; white-space:nowrap;">
-                            ${statusBadge}
+                            <span style="font-size:0.875rem;">${t.seatCode || 'Tự do'}</span>
                         </td>
                         <td style="text-align:center; white-space:nowrap;">
                             ${actionButtons}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // RENDER ATTENDED & PAST EVENTS TABLE
+        // ==========================================
+        function renderAttendedTable(tickets) {
+            const thead = document.getElementById('events-table-head');
+            thead.innerHTML = `
+                <tr>
+                    <th style="width:45px; text-align:center;">STT</th>
+                    <th style="white-space:nowrap;">Mã Đăng Ký</th>
+                    <th>Tên Sự Kiện & Thời Gian</th>
+                    <th>Địa Điểm & Ghế</th>
+                    <th style="white-space:nowrap; min-width:200px;">Đánh Giá Của Bạn</th>
+                    <th style="text-align:center; white-space:nowrap; min-width:210px;">Thao Tác</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('events-table-body');
+            if (!tickets || tickets.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="table-empty">
+                            <p style="font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:0.35rem;">
+                                Bạn chưa có sự kiện nào đã tham gia hoặc đã kết thúc.
+                            </p>
+                            <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+                                Sau khi tham gia sự kiện hoặc sự kiện kết thúc, bạn có thể quay lại đây để chia sẻ cảm nhận và đánh giá chất lượng.
+                            </p>
+                            <button onclick="switchTab('upcoming')" class="btn btn-primary btn-sm">Xem sự kiện đã đăng ký</button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = tickets.map((t, idx) => {
+                const ended = isEventEnded(t);
+
+                // Review representation
+                let feedbackHtml = '';
+                if (t.hasFeedback) {
+                    const stars = '★'.repeat(t.feedbackRating) + '<span style="color:#cbd5e1;">' + '★'.repeat(5 - t.feedbackRating) + '</span>';
+                    const commentSnippet = t.feedbackComment ? `
+                        <div style="font-size:0.8rem; color:var(--text-secondary); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:italic;" title="${escapeHtml(t.feedbackComment)}">
+                            "${t.feedbackComment}"
+                        </div>
+                    ` : '<div style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Không có bình luận</div>';
+
+                    feedbackHtml = `
+                        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                            <div style="color:#f59e0b; font-size:1rem; font-weight:700; line-height:1;">
+                                ${stars} <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:700; margin-left:2px;">${t.feedbackRating}/5</span>
+                            </div>
+                            ${commentSnippet}
+                            <div style="font-size:0.725rem; color:#059669; font-weight:600;">✓ Đã gửi đánh giá</div>
+                        </div>
+                    `;
+                } else {
+                    feedbackHtml = `
+                        <div>
+                            <span style="display:inline-block; font-size:0.785rem; color:var(--text-muted); font-weight:600;">
+                                Chưa đánh giá
+                            </span>
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Hãy gửi đánh giá cho BTC!</div>
+                        </div>
+                    `;
+                }
+
+                // Actions buttons
+                let rateBtn = '';
+                if (!t.hasFeedback) {
+                    if (ended) {
+                        rateBtn = `
+                            <button onclick="openReviewModal(${t.id})" class="btn btn-sm" 
+                                style="background:#f59e0b; color:#ffffff; font-weight:700; border:none; padding:0.4rem 0.85rem; font-size:0.825rem; border-radius:5px; box-shadow:0 2px 4px rgba(245,158,11,0.25); white-space:nowrap;"
+                                title="Đánh giá sự kiện này">
+                                Đánh Giá Ngay
+                            </button>
+                        `;
+                    } else {
+                        rateBtn = `
+                            <button disabled class="btn btn-sm" 
+                                style="background:transparent; color:#94a3b8; font-size:0.775rem; border:none; white-space:nowrap; cursor:not-allowed;"
+                                title="Bạn có thể đánh giá sau khi sự kiện kết thúc">
+                                Chờ kết thúc
+                            </button>
+                        `;
+                    }
+                } else {
+                    rateBtn = `
+                        <button onclick="openReviewModal(${t.id})" class="btn btn-outline btn-sm" 
+                            style="padding:0.35rem 0.75rem; font-size:0.8rem; border-color:#f59e0b; color:#d97706; font-weight:600; white-space:nowrap;" 
+                            title="Chỉnh sửa lại đánh giá">
+                            Sửa Đánh Giá
+                        </button>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td style="text-align:center; font-weight:600; color:var(--text-secondary); white-space:nowrap;">${idx + 1}</td>
+                        <td style="white-space:nowrap;">
+                            <span class="registration-code">${t.registrationCode}</span>
+                        </td>
+                        <td>
+                            <a href="/event-detail.html?id=${t.eventId}" class="event-cell-title">${t.eventTitle}</a>
+                            <div style="font-size:0.775rem; color:var(--text-secondary);">
+                                <span style="font-weight:600; color:var(--text-primary);">${formatDateTime(t.eventStartTime)}</span>
+                                <span style="color:var(--text-muted);"> đến </span>
+                                <span>${formatDateTime(t.eventEndTime)}</span>
+                            </div>
+                        </td>
+                        <td style="font-size:0.875rem;">
+                            <div>${t.eventLocation || '--'}</div>
+                            <div>Ghế: ${t.seatCode || 'Tự do'}</div>
+                        </td>
+                        <td>
+                            ${feedbackHtml}
+                        </td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <div style="display:flex; justify-content:center; align-items:center;">
+                                ${rateBtn}
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -549,6 +882,106 @@
             return text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
 
+        // ==========================================
+        // REVIEW & FEEDBACK MODAL LOGIC
+        // ==========================================
+        function openReviewModal(ticketId) {
+            const ticket = allTickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            currentReviewTicket = ticket;
+            const isEditing = ticket.hasFeedback;
+
+            document.getElementById('review-modal-title').textContent = isEditing ? 'Chỉnh Sửa Đánh Giá Sự Kiện' : 'Đánh Giá Sự Kiện';
+            document.getElementById('review-event-title').textContent = ticket.eventTitle || 'Sự kiện';
+            document.getElementById('review-event-time').textContent = `Thời gian: ${formatDateTime(ticket.eventStartTime)} - ${formatDateTime(ticket.eventEndTime)} | Địa điểm: ${ticket.eventLocation || '--'}`;
+
+            selectedStar = isEditing && ticket.feedbackRating ? ticket.feedbackRating : 5;
+            document.getElementById('review-comment-input').value = isEditing && ticket.feedbackComment ? ticket.feedbackComment : '';
+
+            const submitBtn = document.getElementById('btn-submit-modal-review');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = isEditing ? '<span>Cập Nhật Đánh Giá</span>' : '<span>Gửi Đánh Giá</span>';
+
+            renderModalStars(selectedStar);
+            document.getElementById('review-modal').style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('review-modal').style.display = 'none';
+            currentReviewTicket = null;
+        }
+
+        function renderModalStars(rating) {
+            const stars = document.querySelectorAll('#star-rating-widget .star-btn');
+            stars.forEach(s => {
+                const val = parseInt(s.getAttribute('data-star'), 10);
+                if (val <= rating) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+                s.classList.remove('hovered');
+            });
+            document.getElementById('modal-star-hint').textContent = STAR_HINTS[rating] || 'Chọn số sao để đánh giá';
+        }
+
+        function selectModalStar(rating) {
+            selectedStar = rating;
+            renderModalStars(selectedStar);
+        }
+
+        function hoverModalStar(rating) {
+            const stars = document.querySelectorAll('#star-rating-widget .star-btn');
+            stars.forEach(s => {
+                const val = parseInt(s.getAttribute('data-star'), 10);
+                if (val <= rating) {
+                    s.classList.add('hovered');
+                } else {
+                    s.classList.remove('hovered');
+                }
+            });
+            document.getElementById('modal-star-hint').textContent = STAR_HINTS[rating] || '';
+        }
+
+        function unhoverModalStar() {
+            renderModalStars(selectedStar);
+        }
+
+        async function submitModalReview() {
+            if (!currentReviewTicket) return;
+
+            if (!selectedStar || selectedStar < 1 || selectedStar > 5) {
+                showToast('Vui lòng chọn từ 1 đến 5 sao để đánh giá!', 'error');
+                return;
+            }
+
+            const comment = document.getElementById('review-comment-input').value.trim();
+            const submitBtn = document.getElementById('btn-submit-modal-review');
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>Đang gửi... ⏳</span>';
+
+                await apiCall('/feedbacks', 'POST', {
+                    eventId: currentReviewTicket.eventId,
+                    rating: selectedStar,
+                    comment: comment
+                });
+
+                showToast('Cảm ơn bạn đã gửi đánh giá sự kiện thành công!', 'success');
+                closeReviewModal();
+                await loadRegisteredEvents();
+            } catch (err) {
+                showToast(err.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = currentReviewTicket && currentReviewTicket.hasFeedback ? '<span>Cập Nhật Đánh Giá</span>' : '<span>Gửi Đánh Giá</span>';
+            }
+        }
+
+        // ==========================================
+        // QR CODE MODAL LOGIC
+        // ==========================================
         function viewQrModal(ticketId) {
             const t = allTickets.find(item => item.id === ticketId);
             if (!t) return;
@@ -569,11 +1002,11 @@
                 <div style="font-family:monospace; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.25rem; word-break:break-all;">${t.qrCodeToken || ''}</div>
             `;
 
-            const seatText = t.seatCode ? `<strong style="color:var(--primary); font-size:1.05rem;">${t.seatCode}</strong>` : '<strong style="color:var(--primary);">Tự do</strong>';
+            const seatText = t.seatCode || 'Tự do';
 
             document.getElementById('modal-ticket-container').innerHTML = `
                 <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding-right:1.75rem;">
-                    <span style="font-size:0.95rem; font-weight:800; color:var(--primary);">${t.registrationCode || ''}</span>
+                    <span style="font-size:0.95rem; font-weight:800; color:#000;">${t.registrationCode || ''}</span>
                     ${statusBadge}
                 </div>
                 <h3 style="font-size:1.4rem; font-weight:800; margin:0 0 0.35rem 0; color:var(--text-primary); text-align:center;">${t.eventTitle || ''}</h3>
@@ -598,11 +1031,15 @@
             document.getElementById('qr-modal').style.display = 'none';
         }
 
-        // Close modal on click outside
-        window.onclick = function(event) {
-            const modal = document.getElementById('qr-modal');
-            if (event.target === modal) {
+        // Close modals on click outside
+        window.onclick = function (event) {
+            const qrModal = document.getElementById('qr-modal');
+            const reviewModal = document.getElementById('review-modal');
+            if (event.target === qrModal) {
                 closeQrModal();
+            }
+            if (event.target === reviewModal) {
+                closeReviewModal();
             }
         };
 

@@ -10,33 +10,13 @@
     <!-- Chart.js for Visual Reports -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        .tabs {
-            display: flex;
-            gap: 0.5rem;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 1.5rem;
+        .stats-overview .stat-value,
+        #chart-event-metric-cards .stat-value {
+            font-weight: 600;
         }
 
-        .tab-btn {
-            background: none;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-secondary);
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
-            transition: all 0.2s ease;
-        }
-
-        .tab-btn:hover {
-            color: var(--primary);
-        }
-
-        .tab-btn.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
+        #chart-event-metric-cards .stat-value {
+            font-size: 1.35rem;
         }
 
         .tab-content {
@@ -80,15 +60,16 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 0.4rem 0.8rem;
+            padding: 0;
             font-size: 0.825rem;
             font-weight: 600;
             border-radius: var(--radius-md);
             white-space: nowrap;
             line-height: 1.2;
-            border: 1px solid transparent;
+            background: transparent;
+            border: none;
             user-select: none;
-            transition: all 0.2s ease;
+            transition: opacity 0.2s ease;
         }
 
         .status-pill.clickable {
@@ -96,30 +77,36 @@
         }
 
         .status-pill.clickable:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+            opacity: 0.75;
         }
 
         .status-pill-active {
-            background: #ecfdf5;
+            background: transparent;
             color: #047857;
-            border-color: #a7f3d0;
         }
 
         .status-pill-active.clickable:hover {
-            background: #d1fae5;
-            border-color: #6ee7b7;
+            background: transparent;
         }
 
         .status-pill-locked {
-            background: #fef2f2;
+            background: transparent;
             color: #b91c1c;
-            border-color: #fecaca;
         }
 
         .status-pill-locked.clickable:hover {
-            background: #fee2e2;
-            border-color: #fca5a5;
+            background: transparent;
+        }
+
+        #events-tab .badge,
+        #event-list-tab .badge {
+            background: transparent;
+            padding: 0;
+        }
+
+        #events-tab .badge.badge-completed,
+        #event-list-tab .badge.badge-completed {
+            color: #b91c1c;
         }
 
         .form-control {
@@ -129,7 +116,7 @@
             color: var(--text-primary);
             background-color: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 5px;
             outline: none;
             transition: all 0.2s ease;
             box-sizing: border-box;
@@ -152,7 +139,7 @@
         #filter-event-list-status,
         #search-event-list,
         #user-filter-input {
-            border-radius: 8px !important;
+            border-radius: 5px !important;
             border: 1px solid var(--border-color);
             outline: none;
             transition: all 0.2s ease;
@@ -176,6 +163,18 @@
             min-width: 1080px;
         }
 
+        #events-table .table-actions {
+            grid-auto-columns: 4.5rem;
+        }
+
+        .approval-status {
+            align-self: center;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         #events-tab .table-wrapper,
         #event-list-tab .table-wrapper {
             overflow-x: visible;
@@ -193,6 +192,11 @@
         #event-list-table th,
         #event-list-table td {
             padding: 0.85rem 0.65rem;
+        }
+
+        .event-time-range {
+            font-size: 0.85rem;
+            white-space: nowrap;
         }
 
         /* MODAL STYLES */
@@ -342,7 +346,6 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">ADMIN</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
@@ -355,7 +358,8 @@
                 <li><a href="#" id="nav-link-event-list" onclick="switchTab('event-list-tab'); return false;">Danh sách
                         sự kiện</a></li>
                 <li><a href="#" id="nav-link-charts" onclick="switchTab('charts-tab'); return false;">Thống kê</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="/profile.html" id="nav-link-profile" onclick="switchTab('profile-tab'); return false;">Thông tin cá nhân</a></li>
+                <li><a href="/" id="nav-link-home" onclick="switchTab('home-tab'); return false;">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -364,46 +368,13 @@
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
                 <h1 class="page-title">Trang Quản Trị Hệ Thống</h1>
-                <div id="admin-user-display" style="font-weight:600; color:var(--primary);">Admin</div>
+                <div id="admin-user-display" class="dashboard-user-name">Admin</div>
             </div>
 
-            <div class="content-body">
-                <!-- TOP METRIC CARDS -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-label">Tổng Sự Kiện</span>
-                        <div id="adm-total-events" class="stat-value">-</div>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Sự Kiện Đang Diễn Ra</span>
-                        <div id="adm-active-events" class="stat-value" style="color:var(--primary);">-</div>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Tổng Lượt Đăng Ký</span>
-                        <div id="adm-total-regs" class="stat-value" style="color:var(--success);">-</div>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Đã Check-in</span>
-                        <div id="adm-total-checkin" class="stat-value" style="color:var(--primary);">-</div>
-                    </div>
-                </div>
-
-                <!-- TABS HEADER -->
-                <div class="tabs">
-                    <button id="btn-tab-users" class="tab-btn active" onclick="switchTab('users-tab')">Quản Lý Tài
-                        Khoản</button>
-                    <button id="btn-tab-events" class="tab-btn" onclick="switchTab('events-tab')">Quản Lý Sự
-                        Kiện</button>
-                    <button id="btn-tab-categories" class="tab-btn" onclick="switchTab('categories-tab')">Quản Lý Danh
-                        Mục Sự Kiện</button>
-                    <button id="btn-tab-event-list" class="tab-btn" onclick="switchTab('event-list-tab')">Danh Sách Sự
-                        Kiện</button>
-                    <button id="btn-tab-charts" class="tab-btn" onclick="switchTab('charts-tab')">Thống Kê</button>
-                </div>
-
+            <div id="admin-content" class="content-body">
                 <!-- ====================================================================
                      TAB 1: QUẢN LÝ TÀI KHOẢN (CRUD ACCOUNT MANAGEMENT)
                      ==================================================================== -->
@@ -418,7 +389,7 @@
                         <div style="display:flex; gap:0.75rem;">
                             <input type="text" id="user-filter-input" onkeyup="filterUsersTable()" class="form-control"
                                 placeholder="Tìm theo username, họ tên..."
-                                style="width:260px; padding:0.55rem 0.9rem; border-radius:8px; border:1px solid var(--border-color); outline:none;">
+                                style="width:260px; padding:0.55rem 0.9rem; border-radius:5px; border:1px solid var(--border-color); outline:none;">
                             <button onclick="openCreateUserModal()" class="btn btn-primary btn-sm">Thêm tài khoản
                                 mới</button>
                         </div>
@@ -435,7 +406,7 @@
                                     <th>Số Điện Thoại</th>
                                     <th>Vai Trò</th>
                                     <th style="min-width:130px;">Trạng Thái</th>
-                                    <th style="min-width:185px;">Hành Động</th>
+                                    <th>Hành Động</th>
                                 </tr>
                             </thead>
                             <tbody id="users-table-body">
@@ -453,15 +424,19 @@
                 <div id="events-tab" class="tab-content">
                     <div class="card" style="margin-bottom:1.5rem;">
                         <div
-                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                            style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; margin-bottom:1rem;">
                             <div>
                                 <h2 style="font-size:1.25rem; font-weight:800;">Quản Lý & Phê Duyệt Sự Kiện</h2>
                                 <p style="font-size:0.875rem; color:var(--text-secondary);">Kiểm duyệt các sự kiện ở
                                     trạng thái Nháp và quản lý danh sách sự kiện.</p>
                             </div>
-                            <div>
+                            <div class="event-filters">
+                                <input type="search" id="search-event-approval" class="form-control"
+                                    placeholder="Tìm theo tên sự kiện, BTC, danh mục..."
+                                    aria-label="Tìm sự kiện theo tên, ban tổ chức hoặc danh mục"
+                                    oninput="filterEventsTable()">
                                 <select id="filter-event-status" class="form-control"
-                                    style="padding:0.55rem 0.9rem; border-radius:8px; cursor:pointer;"
+                                    style="cursor:pointer;" aria-label="Lọc theo trạng thái"
                                     onchange="filterEventsTable()">
                                     <option value="">Tất cả trạng thái</option>
                                     <option value="DRAFT">Chờ duyệt (Nháp)</option>
@@ -477,18 +452,19 @@
                             <table class="data-table" id="events-table">
                                 <thead>
                                     <tr>
+                                        <th scope="col" class="event-list-index">STT</th>
                                         <th>Tên Sự Kiện</th>
                                         <th>Danh Mục</th>
                                         <th>Ban Tổ Chức</th>
                                         <th>Thời Gian</th>
                                         <th style="text-align:center;">Chỗ Ngồi / Đăng Ký</th>
                                         <th style="text-align:center;">Trạng Thái</th>
-                                        <th style="text-align:center; min-width:180px;">Hành Động</th>
+                                        <th style="text-align:center;">Hành Động</th>
                                     </tr>
                                 </thead>
                                 <tbody id="approval-table-body">
                                     <tr>
-                                        <td colspan="7" style="text-align:center;">Đang tải danh sách sự kiện...</td>
+                                        <td colspan="8" style="text-align:center;">Đang tải danh sách sự kiện...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -553,9 +529,9 @@
                             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                                 <input type="text" id="search-event-list" onkeyup="filterEventListTab()"
                                     class="form-control" placeholder="Tìm theo tên sự kiện, BTC, danh mục..."
-                                    style="width:260px; padding:0.55rem 0.9rem; border-radius:8px; border:1px solid var(--border-color); outline:none;">
+                                    style="width:260px; padding:0.55rem 0.9rem; border-radius:5px; border:1px solid var(--border-color); outline:none;">
                                 <select id="filter-event-list-status" class="form-control"
-                                    style="padding:0.55rem 0.9rem; border-radius:8px; cursor:pointer;"
+                                    style="padding:0.55rem 0.9rem; border-radius:5px; cursor:pointer;"
                                     onchange="filterEventListTab()">
                                     <option value="">Tất cả trạng thái</option>
                                     <option value="OPEN_FOR_REGISTRATION">Đang mở đăng ký</option>
@@ -594,6 +570,26 @@
                      TAB 3: BÁO CÁO DƯỚI DẠNG BIỂU ĐỒ (CHARTS)
                      ==================================================================== -->
                 <div id="charts-tab" class="tab-content">
+                    <!-- THỐNG KÊ TỔNG QUAN -->
+                    <div class="stats-grid stats-overview">
+                        <div class="stat-card report-stat">
+                            <span class="stat-label">Tổng Sự Kiện</span>
+                            <div id="adm-total-events" class="stat-value">-</div>
+                        </div>
+                        <div class="stat-card report-stat report-stat--amber">
+                            <span class="stat-label">Sự Kiện Đang Diễn Ra</span>
+                            <div id="adm-active-events" class="stat-value">-</div>
+                        </div>
+                        <div class="stat-card report-stat report-stat--blue">
+                            <span class="stat-label">Tổng Lượt Đăng Ký</span>
+                            <div id="adm-total-regs" class="stat-value">-</div>
+                        </div>
+                        <div class="stat-card report-stat report-stat--green">
+                            <span class="stat-label">Đã Check-in</span>
+                            <div id="adm-total-checkin" class="stat-value">-</div>
+                        </div>
+                    </div>
+
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
                         <div>
                             <h2 style="font-size:1.25rem; font-weight:800;">Báo Cáo Thống Kê Dạng Biểu Đồ Trực Quan</h2>
@@ -611,25 +607,25 @@
 
                     <!-- THẺ TỔNG KẾT NHANH KHI CHỌN SỰ KIỆN CỤ THỂ -->
                     <div id="chart-event-metric-cards" style="display:none; margin-bottom:1.5rem;" class="stats-grid">
-                        <div class="stat-card">
+                        <div class="stat-card report-stat report-stat--blue">
                             <span class="stat-label">Tổng Chỗ / Đã Đăng Ký</span>
-                            <div id="cm-stat-seats" class="stat-value" style="font-size:1.35rem;">-</div>
+                            <div id="cm-stat-seats" class="stat-value">-</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card report-stat report-stat--green">
                             <span class="stat-label">Check-in Thực Tế</span>
-                            <div id="cm-stat-checkin" class="stat-value" style="font-size:1.35rem; color:var(--success);">-</div>
+                            <div id="cm-stat-checkin" class="stat-value">-</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card report-stat">
                             <span class="stat-label">Tỷ Lệ Tham Dự</span>
-                            <div id="cm-stat-rate" class="stat-value" style="font-size:1.35rem; color:var(--primary);">-</div>
+                            <div id="cm-stat-rate" class="stat-value">-</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card report-stat report-stat--amber">
                             <span class="stat-label">Đã Chi / Dự Toán</span>
-                            <div id="cm-stat-budget" class="stat-value" style="font-size:1.35rem; color:#f59e0b;">-</div>
+                            <div id="cm-stat-budget" class="stat-value">-</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card report-stat report-stat--amber">
                             <span class="stat-label">Đánh Giá Trung Bình</span>
-                            <div id="cm-stat-rating" class="stat-value" style="font-size:1.35rem; color:#eab308;">-</div>
+                            <div id="cm-stat-rating" class="stat-value">-</div>
                         </div>
                     </div>
 
@@ -665,6 +661,9 @@
                 </div>
 
             </div>
+            <div id="embedded-tab" class="tab-content dashboard-home">
+                <iframe id="embedded-frame" title="Nội dung trang"></iframe>
+            </div>
         </main>
     </div>
 
@@ -673,12 +672,12 @@
          ==================================================================== -->
     <div id="user-modal" class="modal-overlay">
         <div class="modal-box"
-            style="max-width: 580px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-xl);">
+            style="max-width: 580px; border-radius: 5px; overflow: hidden; box-shadow: var(--shadow-xl);">
             <div class="modal-header"
                 style="padding: 1.25rem 1.75rem; background: #ffffff; border-bottom: 1px solid var(--border-color);">
                 <div style="display:flex; align-items:center; gap:0.85rem;">
                     <div
-                        style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, #e0e7ff, #ede9fe); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.35rem; flex-shrink:0;">
+                        style="width:42px; height:42px; border-radius:5px; background:linear-gradient(135deg, #e0e7ff, #ede9fe); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.35rem; flex-shrink:0;">
                         👤
                     </div>
                     <div>
@@ -703,7 +702,7 @@
                         <div>
                             <label
                                 style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">
-                                Tên đăng nhập <span style="color:var(--danger)">*</span>
+                                Tên đăng nhập
                             </label>
                             <input type="text" id="modal-username" class="form-control" placeholder="Ví dụ: nguyenvana"
                                 required>
@@ -712,7 +711,7 @@
                             <label
                                 style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;"
                                 id="modal-password-label">
-                                Mật khẩu *
+                                Mật khẩu
                             </label>
                             <input type="password" id="modal-password" class="form-control"
                                 placeholder="Tối thiểu 6 ký tự">
@@ -727,7 +726,7 @@
                         <div>
                             <label
                                 style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">
-                                Họ và tên <span style="color:var(--danger)">*</span>
+                                Họ và tên
                             </label>
                             <input type="text" id="modal-fullname" class="form-control"
                                 placeholder="Ví dụ: Nguyễn Văn An" required>
@@ -745,7 +744,7 @@
                     <div>
                         <label
                             style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">
-                            Địa chỉ Email <span style="color:var(--danger)">*</span>
+                            Địa chỉ Email
                         </label>
                         <input type="email" id="modal-email" class="form-control" placeholder="name@domain.com"
                             required>
@@ -756,7 +755,7 @@
                         <div>
                             <label
                                 style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">
-                                Vai trò <span style="color:var(--danger)">*</span>
+                                Vai trò
                             </label>
                             <select id="modal-role" class="form-control" style="cursor:pointer;">
                                 <option value="ROLE_ADMIN">Quản Trị Viên (Admin)</option>
@@ -767,7 +766,7 @@
                         <div id="modal-status-group">
                             <label
                                 style="display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:0.4rem;">
-                                Trạng thái <span style="color:var(--danger)">*</span>
+                                Trạng thái
                             </label>
                             <select id="modal-status" class="form-control" style="cursor:pointer;">
                                 <option value="true" selected>Hoạt động</option>
@@ -782,9 +781,9 @@
                 <div class="modal-footer"
                     style="padding: 1.1rem 1.75rem; background:#f8fafc; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end; gap:0.75rem;">
                     <button type="button" class="btn btn-outline" onclick="closeUserModal()"
-                        style="border-radius:8px; padding:0.6rem 1.3rem; font-size:0.875rem;">Hủy</button>
+                        style="border-radius:5px; padding:0.6rem 1.3rem; font-size:0.875rem;">Hủy</button>
                     <button type="submit" id="modal-submit-btn" class="btn btn-primary"
-                        style="border-radius:8px; padding:0.6rem 1.5rem; font-size:0.875rem; box-shadow:0 4px 12px rgba(79, 70, 229, 0.25);">Lưu
+                        style="border-radius:5px; padding:0.6rem 1.5rem; font-size:0.875rem; box-shadow:0 4px 12px rgba(79, 70, 229, 0.25);">Lưu
                         thông tin</button>
                 </div>
             </form>
@@ -805,7 +804,7 @@
                     <input type="hidden" id="edit-cat-id">
                     <div style="margin-bottom:1rem;">
                         <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Tên danh
-                            mục *</label>
+                            mục</label>
                         <input type="text" id="edit-cat-name" class="form-control" placeholder="Tên danh mục" required>
                     </div>
                     <div>
@@ -837,18 +836,18 @@
                     <input type="hidden" id="edit-event-id">
 
                     <div class="form-group">
-                        <label for="edit-event-title">Tên sự kiện *</label>
+                        <label for="edit-event-title">Tên sự kiện</label>
                         <input type="text" id="edit-event-title" class="form-control" placeholder="Tên sự kiện"
                             required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-category">Danh mục *</label>
+                            <label for="edit-event-category">Danh mục</label>
                             <select id="edit-event-category" class="form-control" required></select>
                         </div>
                         <div class="form-group">
-                            <label for="edit-event-status">Trạng thái *</label>
+                            <label for="edit-event-status">Trạng thái</label>
                             <select id="edit-event-status" class="form-control" required>
                                 <option value="DRAFT">Chờ duyệt (Nháp)</option>
                                 <option value="OPEN_FOR_REGISTRATION">Đang mở đăng ký</option>
@@ -862,24 +861,24 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-start">Thời gian bắt đầu *</label>
+                            <label for="edit-event-start">Thời gian bắt đầu</label>
                             <input type="datetime-local" id="edit-event-start" class="form-control" required>
                         </div>
                         <div class="form-group">
-                            <label for="edit-event-end">Thời gian kết thúc *</label>
+                            <label for="edit-event-end">Thời gian kết thúc</label>
                             <input type="datetime-local" id="edit-event-end" class="form-control" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="edit-event-location">Địa điểm tổ chức *</label>
+                        <label for="edit-event-location">Địa điểm tổ chức</label>
                         <input type="text" id="edit-event-location" class="form-control" placeholder="Địa chỉ sự kiện"
                             required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-max">Số lượng người tham gia tối đa *</label>
+                            <label for="edit-event-max">Số lượng người tham gia tối đa</label>
                             <input type="number" id="edit-event-max" class="form-control" min="1" required>
                         </div>
                         <div class="form-group">
@@ -905,7 +904,7 @@
                         <div id="edit-event-banner-preview-box" style="margin-top:0.75rem; display:none;">
                             <div style="position:relative; display:inline-block; max-width:100%;">
                                 <img id="edit-event-banner-preview" src="" alt="Banner Preview"
-                                    style="max-height:160px; max-width:100%; border-radius:8px; border:1px solid var(--border-color); object-fit:cover; display:block;">
+                                    style="max-height:160px; max-width:100%; border-radius:5px; border:1px solid var(--border-color); object-fit:cover; display:block;">
                                 <button type="button" onclick="removeAdminBanner()"
                                     style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:26px; height:26px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;"
                                     title="Xóa ảnh">✕</button>
@@ -954,24 +953,24 @@
                             style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#166534; font-weight:600; display:block;">Đã
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Đã
                             check-in</span>
-                        <span id="att-count-checked" style="font-size:1.35rem; font-weight:800; color:#16a34a;">-</span>
+                        <span id="att-count-checked" style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#92400e; font-weight:600; display:block;">Chưa
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Chưa
                             check-in</span>
                         <span id="att-count-unchecked"
-                            style="font-size:1.35rem; font-weight:800; color:#d97706;">-</span>
+                            style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#1e40af; font-weight:600; display:block;">Tỷ lệ tham
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Tỷ lệ tham
                             dự</span>
                         <span id="att-count-rate"
-                            style="font-size:1.35rem; font-weight:800; color:var(--primary);">-</span>
+                            style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                 </div>
 
@@ -1032,45 +1031,33 @@
         let chartInstances = {};
 
         function switchTab(tabId) {
-            // Remove active from all tabs, contents, and sidebar items
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.tab-content, .sidebar-menu a').forEach(element => {
+                element.classList.remove('active');
+            });
 
-            const targetContent = document.getElementById(tabId);
-            if (targetContent) targetContent.classList.add('active');
+            const viewingEmbeddedPage = tabId === 'home-tab' || tabId === 'profile-tab';
+            document.getElementById(viewingEmbeddedPage ? 'embedded-tab' : tabId)?.classList.add('active');
+            const navLink = document.getElementById('nav-link-' + tabId.replace(/-tab$/, ''));
+            navLink?.classList.add('active');
 
-            if (tabId === 'users-tab') {
-                const btn = document.getElementById('btn-tab-users');
-                if (btn) btn.classList.add('active');
-                const nav = document.getElementById('nav-link-users');
-                if (nav) nav.classList.add('active');
-            } else if (tabId === 'events-tab') {
-                const btn = document.getElementById('btn-tab-events');
-                if (btn) btn.classList.add('active');
-                const nav = document.getElementById('nav-link-events');
-                if (nav) nav.classList.add('active');
+            const adminContent = document.getElementById('admin-content');
+            adminContent.hidden = viewingEmbeddedPage;
+            adminContent.scrollTop = 0;
+
+            if (viewingEmbeddedPage) {
+                const frame = document.getElementById('embedded-frame');
+                frame.title = navLink.textContent.trim();
+                frame.src = navLink.href;
             } else if (tabId === 'categories-tab') {
-                const btn = document.getElementById('btn-tab-categories');
-                if (btn) btn.classList.add('active');
-                const nav = document.getElementById('nav-link-categories');
-                if (nav) nav.classList.add('active');
                 loadCategories();
             } else if (tabId === 'event-list-tab') {
-                const btn = document.getElementById('btn-tab-event-list');
-                if (btn) btn.classList.add('active');
-                const nav = document.getElementById('nav-link-event-list');
-                if (nav) nav.classList.add('active');
                 if (allEventsData && allEventsData.length > 0) {
-                    renderEventListTable(allEventsData);
+                    filterEventListTab();
                 } else {
                     loadEvents();
                 }
             } else if (tabId === 'charts-tab') {
-                const btn = document.getElementById('btn-tab-charts');
-                if (btn) btn.classList.add('active');
-                const nav = document.getElementById('nav-link-charts');
-                if (nav) nav.classList.add('active');
+                loadDashboardStats();
                 setTimeout(() => {
                     populateChartEventSelector();
                     refreshCurrentChart();
@@ -1078,41 +1065,67 @@
             }
         }
 
-        async function initAdmin() {
-            const user = getUser();
-            document.getElementById('admin-user-display').textContent = `Admin: ${user.fullName}`;
-
+        async function loadDashboardStats() {
             try {
                 const stats = await apiCall('/reports/admin/dashboard');
-                document.getElementById('adm-total-events').textContent = stats.totalEvents;
-                document.getElementById('adm-active-events').textContent = stats.activeEvents;
-                document.getElementById('adm-total-regs').textContent = stats.totalRegistrations;
-                document.getElementById('adm-total-checkin').textContent = stats.totalCheckedIn;
+                if (stats) {
+                    const elTotalEvents = document.getElementById('adm-total-events');
+                    const elActiveEvents = document.getElementById('adm-active-events');
+                    const elTotalRegs = document.getElementById('adm-total-regs');
+                    const elTotalCheckin = document.getElementById('adm-total-checkin');
+                    if (elTotalEvents) elTotalEvents.textContent = stats.totalEvents ?? 0;
+                    if (elActiveEvents) elActiveEvents.textContent = stats.activeEvents ?? 0;
+                    if (elTotalRegs) elTotalRegs.textContent = stats.totalRegistrations ?? 0;
+                    if (elTotalCheckin) elTotalCheckin.textContent = stats.totalCheckedIn ?? 0;
+                }
             } catch (e) {
-                console.error(e);
+                console.error('Lỗi tải thống kê dashboard:', e);
             }
+        }
 
+        function updateAdminUserDisplay() {
+            const user = getUser();
+            if (user) {
+                document.getElementById('admin-user-display').textContent = `Admin: ${user.fullName || user.username || ''}`;
+            }
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'user') updateAdminUserDisplay();
+        });
+
+        async function initAdmin() {
+            updateAdminUserDisplay();
+
+            // Gọi tải danh sách người dùng đầu tiên để hiển thị bảng ngay lập tức
             loadUsers();
             loadEvents();
             loadCategories();
+            loadDashboardStats();
         }
 
         // ====================================================================
         // 1. QUẢN LÝ TÀI KHOẢN (FULL CRUD: THÊM, SỬA, XÓA, KHÓA/MỞ KHÓA)
         // ====================================================================
         async function loadUsers() {
+            const tbody = document.getElementById('users-table-body');
             try {
                 allUsersData = await apiCall('/admin/users');
                 renderUsersTable(allUsersData);
             } catch (err) {
-                showToast(err.message, 'error');
+                console.error('Lỗi tải danh sách người dùng:', err);
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--danger); padding:2rem;">Lỗi tải danh sách người dùng: ${err.message || 'Không thể kết nối máy chủ'}</td></tr>`;
+                }
+                showToast(err.message || 'Lỗi tải danh sách người dùng', 'error');
             }
         }
 
         function renderUsersTable(users) {
             const tbody = document.getElementById('users-table-body');
-            if (users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Không tìm thấy người dùng phù hợp.</td></tr>';
+            if (!tbody) return;
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem;">Không tìm thấy người dùng phù hợp.</td></tr>';
                 return;
             }
 
@@ -1141,7 +1154,7 @@
                 } else {
                     toggleBtn = u.isActive
                         ? `<button onclick="toggleUserStatus(${u.id})" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);">Khóa</button>`
-                        : `<button onclick="toggleUserStatus(${u.id})" class="btn btn-outline btn-sm" style="color:var(--success); border-color:var(--success);">Mở khóa</button>`;
+                        : `<button onclick="toggleUserStatus(${u.id})" class="btn btn-outline btn-sm" style="color:#047857; border-color:var(--success);">Mở khóa</button>`;
                     deleteBtn = `<button onclick="deleteUser(${u.id}, '${u.username}')" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);">Xóa</button>`;
                 }
 
@@ -1159,16 +1172,16 @@
                     <tr>
                         <td>${index + 1}</td>
                         <td>${usernameDisplay}</td>
-                        <td><strong>${u.fullName}</strong></td>
-                        <td>${u.email}</td>
+                        <td><strong>${u.fullName || '-'}</strong></td>
+                        <td>${u.email || '-'}</td>
                         <td>${u.phone || '-'}</td>
                         <td><span style="font-weight:600; color:var(--primary);">${roleName}</span></td>
                         <td>${statusBadge}</td>
                         <td>
-                            <div style="display:flex; gap:0.35rem; align-items:center;">
+                            <div class="table-actions">
                                 ${editBtn}
-                                ${toggleBtn}
                                 ${deleteBtn}
+                                ${toggleBtn}
                             </div>
                         </td>
                     </tr>
@@ -1197,7 +1210,7 @@
             document.getElementById('modal-username').disabled = false;
             document.getElementById('modal-password').value = '';
             document.getElementById('modal-password').required = true;
-            document.getElementById('modal-password-label').innerHTML = 'Mật khẩu <span style="color:var(--danger)">*</span>';
+            document.getElementById('modal-password-label').textContent = 'Mật khẩu';
             document.getElementById('modal-password-hint').style.display = 'none';
             document.getElementById('modal-fullname').value = '';
             document.getElementById('modal-email').value = '';
@@ -1338,8 +1351,8 @@
         async function loadEvents() {
             try {
                 allEventsData = await apiCall('/admin/events');
-                renderEventsTable(allEventsData);
-                renderEventListTable(allEventsData);
+                filterEventsTable();
+                filterEventListTab();
             } catch (err) {
                 showToast(err.message, 'error');
             }
@@ -1348,31 +1361,35 @@
         function renderEventsTable(events) {
             const tbody = document.getElementById('approval-table-body');
             if (events.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Không có sự kiện nào.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Không có sự kiện nào.</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = events.map(e => {
+            tbody.innerHTML = events.map((e, index) => {
                 const isDraft = e.status === 'DRAFT';
-                const approveBtn = isDraft ? `
+                const approvalControl = isDraft ? `
                     <button onclick="approveEvent(${e.id})" class="btn btn-primary btn-sm">Phê duyệt</button>
-                ` : `<span style="color:var(--text-muted); font-size:0.85rem; font-weight:600;">✓ Đã duyệt</span>`;
+                ` : `<span class="approval-status">Đã duyệt</span>`;
 
                 const safeTitle = (e.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
                 return `
                     <tr>
+                        <td class="event-list-index">${index + 1}</td>
                         <td><strong>${e.title}</strong></td>
                         <td>${e.categoryName}</td>
                         <td>${e.organizerName}</td>
-                        <td style="font-size:0.85rem;">${formatDateTime(e.startTime)}</td>
+                        <td class="event-time-range">
+                            <div>${formatDateTime(e.startTime) || '–'}</div>
+                            <div>${formatDateTime(e.endTime) || '–'}</div>
+                        </td>
                         <td style="text-align:center;"><strong>${e.registeredAttendees}</strong> / ${e.maxAttendees}</td>
                         <td style="text-align:center;"><span class="badge ${getStatusBadge(e.status)}">${e.statusText}</span></td>
                         <td style="text-align:center;">
-                            <div style="display:inline-flex; gap:0.4rem; align-items:center; justify-content:center; white-space:nowrap;">
-                                ${approveBtn}
+                            <div class="table-actions">
                                 <button onclick="openEditEventModal(${e.id})" class="btn btn-outline btn-sm">Sửa</button>
                                 <button onclick="deleteEvent(${e.id}, '${safeTitle}')" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);">Xóa</button>
+                                ${approvalControl}
                             </div>
                         </td>
                     </tr>
@@ -1399,38 +1416,30 @@
                         <td style="text-align:center;"><strong>${e.registeredAttendees}</strong> / ${e.maxAttendees}</td>
                         <td style="text-align:center;"><span class="badge ${getStatusBadge(e.status)}">${e.statusText}</span></td>
                         <td style="text-align:center;">
-                            <button onclick="openEventAttendeesModal(${e.id}, '${safeTitle}')" class="btn btn-outline btn-sm">Danh sách đăng ký</button>
+                            <button onclick="openEventAttendeesModal(${e.id}, '${safeTitle}')" class="btn btn-outline btn-table-action">Danh sách đăng ký</button>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        function filterEventListTab() {
-            const q = (document.getElementById('search-event-list')?.value || '').toLowerCase().trim();
-            const status = document.getElementById('filter-event-list-status')?.value || '';
+        function getFilteredAdminEvents(searchId, statusId) {
+            const keyword = (document.getElementById(searchId)?.value || '').trim().toLowerCase();
+            const status = document.getElementById(statusId)?.value || '';
 
-            let filtered = allEventsData || [];
-            if (status) {
-                filtered = filtered.filter(e => e.status === status);
-            }
-            if (q) {
-                filtered = filtered.filter(e =>
-                    (e.title && e.title.toLowerCase().includes(q)) ||
-                    (e.organizerName && e.organizerName.toLowerCase().includes(q)) ||
-                    (e.categoryName && e.categoryName.toLowerCase().includes(q))
-                );
-            }
-            renderEventListTable(filtered);
+            return (allEventsData || []).filter(event =>
+                (!status || event.status === status) &&
+                (!keyword || [event.title, event.organizerName, event.categoryName]
+                    .some(value => value?.toLowerCase().includes(keyword)))
+            );
+        }
+
+        function filterEventListTab() {
+            renderEventListTable(getFilteredAdminEvents('search-event-list', 'filter-event-list-status'));
         }
 
         function filterEventsTable() {
-            const status = document.getElementById('filter-event-status').value;
-            if (!status) {
-                renderEventsTable(allEventsData);
-            } else {
-                renderEventsTable(allEventsData.filter(e => e.status === status));
-            }
+            renderEventsTable(getFilteredAdminEvents('search-event-approval', 'filter-event-status'));
         }
 
         async function approveEvent(id) {
@@ -1525,7 +1534,7 @@
                 bannerInput.value = data.url;
                 previewImg.src = data.url;
                 previewBox.style.display = 'block';
-                statusEl.textContent = '✅ Đã tải ảnh lên thành công';
+                statusEl.textContent = 'Đã tải ảnh lên thành công';
                 statusEl.style.color = '#10b981';
             } catch (err) {
                 statusEl.textContent = '❌ ' + err.message;
@@ -1696,8 +1705,8 @@
 
             tbody.innerHTML = filtered.map((item, index) => {
                 const checkInBadge = item.isCheckedIn
-                    ? `<span class="badge badge-open" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;">Đã check-in</span><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${formatDateTime(item.checkInTime)}</div>`
-                    : `<span class="badge badge-full" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">Chưa check-in</span>`;
+                    ? `<span style="font-weight:600; color:#15803d;">Đã check-in</span><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${formatDateTime(item.checkInTime)}</div>`
+                    : `<span style="font-weight:600; color:#b91c1c;">Chưa check-in</span>`;
 
                 return `
                     <tr>
@@ -1706,7 +1715,7 @@
                         <td><strong>${item.userName || '-'}</strong></td>
                         <td>${item.userEmail || '-'}</td>
                         <td>${item.userPhone || '-'}</td>
-                        <td><span style="font-weight:600;">${item.seatCode || '-'}</span></td>
+                        <td><span style="font-weight:600; color:var(--text-primary);">${item.seatCode || '-'}</span></td>
                         <td style="font-size:0.8rem; color:var(--text-secondary);">${formatDateTime(item.registeredAt)}</td>
                         <td>${checkInBadge}</td>
                     </tr>
@@ -1729,7 +1738,7 @@
                         <td><strong>${c.name}</strong></td>
                         <td>${c.description || '-'}</td>
                         <td>
-                            <div style="display:flex; gap:0.35rem; align-items:center;">
+                            <div class="table-actions">
                                 <button onclick="openEditCategoryModal(${c.id})" class="btn btn-outline btn-sm">Sửa</button>
                                 <button onclick="deleteCategory(${c.id})" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);">Xóa</button>
                             </div>
@@ -1825,7 +1834,7 @@
                 allEventsData.forEach(e => {
                     const opt = document.createElement('option');
                     opt.value = String(e.id);
-                    opt.textContent = `${e.title} (${e.statusText || e.status})`;
+                    opt.textContent = e.title;
                     sel.appendChild(opt);
                 });
             }

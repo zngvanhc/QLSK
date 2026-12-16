@@ -7,6 +7,7 @@
     <title>Thông Tin Cá Nhân - Ban Tổ Chức</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/organizer-home.js" defer></script>
     <style>
         .profile-container {
             max-width: 900px;
@@ -65,25 +66,6 @@
             font-size: 0.9rem;
             opacity: 0.9;
             flex-wrap: wrap;
-        }
-
-        .badge-role {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .badge-status {
-            background: #dcfce7;
-            color: #15803d;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
         }
 
         .form-row {
@@ -158,17 +140,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">BTC</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
-                <li><a href="/organizer/index.html">Tổng quan</a></li>
                 <li><a href="/organizer/events.html">Quản lý sự kiện</a></li>
                 <li><a href="/organizer/event-list.html">Danh sách sự kiện</a></li>
                 <li><a href="/organizer/checkin.html">Check-in Mã QR</a></li>
                 <li><a href="/organizer/reports.html">Báo cáo và thống kê</a></li>
-                <li><a href="/organizer/profile.html" class="active">Thông tin cá nhân</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="#thong-tin-ca-nhan" data-embedded-page="/organizer/profile.html" class="active">Thông tin cá nhân</a></li>
+                <li><a href="#trang-chu" data-embedded-page="/">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -177,10 +157,10 @@
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
-                <h1 class="page-title">Thông Tin Cá Nhân</h1>
-                <div id="user-name-display" style="font-weight:600; color:var(--primary);">Ban Tổ Chức</div>
+                <h1 class="page-title">Trang Ban Tổ Chức</h1>
+                <div id="user-name-display" class="dashboard-user-name">Ban Tổ Chức</div>
             </div>
 
             <div class="content-body">
@@ -191,8 +171,8 @@
                         <div class="profile-header-info">
                             <div class="profile-header-name">
                                 <span id="header-full-name">Ban Tổ Chức</span>
-                                <span class="badge-role">Ban Tổ Chức</span>
-                                <span class="badge-status">Đang hoạt động</span>
+                                <span class="profile-badge">Ban Tổ Chức</span>
+                                <span class="profile-badge">Đang hoạt động</span>
                             </div>
                             <div class="profile-header-meta">
                                 <span>Tài khoản: <strong id="header-username">--</strong></span>
@@ -224,7 +204,7 @@
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="profile-fullname">Họ tên / Tên đơn vị tổ chức *</label>
+                                    <label for="profile-fullname">Họ tên / Tên đơn vị tổ chức</label>
                                     <input type="text" id="profile-fullname" class="form-control"
                                         placeholder="Ví dụ: Ban Tổ Chức CLB Công Nghệ" required>
                                 </div>
@@ -254,19 +234,19 @@
 
                         <form id="password-form" onsubmit="handleChangePassword(event)">
                             <div class="form-group">
-                                <label for="old-password">Mật khẩu hiện tại *</label>
+                                <label for="old-password">Mật khẩu hiện tại</label>
                                 <input type="password" id="old-password" class="form-control"
                                     placeholder="Nhập mật khẩu hiện tại" required>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="new-password">Mật khẩu mới *</label>
+                                    <label for="new-password">Mật khẩu mới</label>
                                     <input type="password" id="new-password" class="form-control"
                                         placeholder="Ít nhất 6 ký tự" minlength="6" required>
                                 </div>
                                 <div class="form-group">
-                                    <label for="confirm-password">Xác nhận mật khẩu mới *</label>
+                                    <label for="confirm-password">Xác nhận mật khẩu mới</label>
                                     <input type="password" id="confirm-password" class="form-control"
                                         placeholder="Nhập lại mật khẩu mới" minlength="6" required>
                                 </div>
@@ -315,11 +295,6 @@
                 document.getElementById('header-username').textContent = data.username || '--';
                 document.getElementById('header-email').textContent = data.email || '--';
                 document.getElementById('header-full-name').textContent = data.fullName || data.username || 'Ban Tổ Chức';
-                
-                const displayNameEl = document.getElementById('user-name-display');
-                if (displayNameEl) {
-                    displayNameEl.textContent = data.fullName || data.username || 'Ban Tổ Chức';
-                }
 
                 // Avatar initials
                 const name = (data.fullName || data.username || 'BTC').trim();
@@ -371,7 +346,7 @@
 
                 document.getElementById('header-full-name').textContent = data.fullName;
                 const displayNameEl = document.getElementById('user-name-display');
-                if (displayNameEl) displayNameEl.textContent = data.fullName;
+                if (displayNameEl) displayNameEl.textContent = `Ban Tổ Chức: ${data.fullName}`;
 
                 const initials = data.fullName.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
                 document.getElementById('avatar-initials').textContent = initials || 'BTC';

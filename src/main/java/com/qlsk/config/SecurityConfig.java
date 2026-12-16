@@ -17,6 +17,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -48,9 +50,20 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        var embeddablePages = new OrRequestMatcher(
+                new AntPathRequestMatcher("/"),
+                new AntPathRequestMatcher("/index.html"),
+                new AntPathRequestMatcher("/event-detail.html"),
+                new AntPathRequestMatcher("/profile.html"),
+                new AntPathRequestMatcher("/organizer/profile.html"));
+
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
+            .headers(headers -> headers
+                .frameOptions(frameOptions -> frameOptions.disable())
+                .addHeaderWriter((request, response) -> response.setHeader("X-Frame-Options",
+                        embeddablePages.matches(request) ? "SAMEORIGIN" : "DENY")))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Static resources & frontend pages
@@ -71,6 +84,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
                 
                 // Registered Attendee and common authenticated endpoints
+                .requestMatchers(HttpMethod.POST, "/api/registrations").hasRole("ATTENDEE")
                 .requestMatchers("/api/registrations/**").authenticated()
                 .requestMatchers("/api/users/profile").authenticated()
                 .requestMatchers("/api/feedbacks/**").authenticated()

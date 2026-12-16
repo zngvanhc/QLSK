@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thông Tin Cá Nhân - QLSK EventHub</title>
+    <title>Thông Tin Cá Nhân - Event Manager</title>
     <link rel="stylesheet" href="/css/style.css">
     <style>
         .profile-container {
@@ -66,26 +66,6 @@
             flex-wrap: wrap;
         }
 
-        .badge-role {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #ffffff;
-        }
-
-        .badge-status {
-            background: #dcfce7;
-            color: #15803d;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -131,31 +111,6 @@
             border-color: #e2e8f0;
         }
 
-        /* TOAST */
-        #toast {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            z-index: 9999;
-            padding: 0.85rem 1.4rem;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            font-size: 0.95rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-            display: none;
-            transition: all 0.3s ease;
-            max-width: 400px;
-        }
-
-        #toast.success {
-            background-color: #10b981;
-            color: #ffffff;
-        }
-
-        #toast.error {
-            background-color: #ef4444;
-            color: #ffffff;
-        }
 
         @media (max-width: 640px) {
             .form-row {
@@ -181,14 +136,12 @@
 
 <body>
     <!-- TOAST NOTIFICATION -->
-    <div id="toast"></div>
 
     <!-- NAVBAR -->
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
@@ -204,8 +157,8 @@
                 <div class="profile-header-info">
                     <div class="profile-header-name">
                         <span id="header-full-name">Người Tham Gia</span>
-                        <span class="badge-role" id="badge-role">Người Tham Gia</span>
-                        <span class="badge-status">Đang hoạt động</span>
+                        <span class="profile-badge" id="badge-role">Người Tham Gia</span>
+                        <span class="profile-badge">Đang hoạt động</span>
                     </div>
                     <div class="profile-header-meta">
                         <span>Tài khoản: <strong id="header-username">--</strong></span>
@@ -237,7 +190,7 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="profile-fullname">Họ và tên *</label>
+                            <label for="profile-fullname">Họ và tên</label>
                             <input type="text" id="profile-fullname" class="form-control"
                                 placeholder="Ví dụ: Nguyễn Văn Anh" required>
                         </div>
@@ -267,19 +220,19 @@
 
                 <form id="password-form" onsubmit="handleChangePassword(event)">
                     <div class="form-group">
-                        <label for="old-password">Mật khẩu hiện tại *</label>
+                        <label for="old-password">Mật khẩu hiện tại</label>
                         <input type="password" id="old-password" class="form-control"
                             placeholder="Nhập mật khẩu hiện tại" required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="new-password">Mật khẩu mới *</label>
+                            <label for="new-password">Mật khẩu mới</label>
                             <input type="password" id="new-password" class="form-control"
                                 placeholder="Ít nhất 6 ký tự" minlength="6" required>
                         </div>
                         <div class="form-group">
-                            <label for="confirm-password">Xác nhận mật khẩu mới *</label>
+                            <label for="confirm-password">Xác nhận mật khẩu mới</label>
                             <input type="password" id="confirm-password" class="form-control"
                                 placeholder="Nhập lại mật khẩu mới" minlength="6" required>
                         </div>
@@ -309,16 +262,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadUserProfile();
         });
-
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.className = type;
-            toast.style.display = 'block';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3500);
-        }
 
         async function loadUserProfile() {
             try {

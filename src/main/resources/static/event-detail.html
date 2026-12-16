@@ -21,6 +21,11 @@
         .event-info-col {
             flex: 1;
         }
+        #evt-category {
+            color: #c7d2fe;
+            margin-bottom: 0.75rem;
+            padding: 0;
+        }
         .event-action-card {
             background: #ffffff;
             color: var(--text-primary);
@@ -32,6 +37,10 @@
             flex-direction: column;
             gap: 1rem;
         }
+        #evt-status-badge .badge {
+            background: transparent;
+            padding: 0;
+        }
         .meta-item {
             display: flex;
             align-items: center;
@@ -39,18 +48,265 @@
             margin-bottom: 0.75rem;
             font-size: 0.95rem;
         }
+
+        /* Feedback & Review Form Beautification */
+        .reviews-header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.75rem;
+        }
+        .rating-score-highlight {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .rating-big-num {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #1e1b4b;
+        }
+        .rating-stars-gold {
+            color: #f59e0b;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .rating-count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+        .verified-check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ecfdf5;
+            color: #065f46;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.75rem;
+            border-radius: 5px;
+            border: 1px solid #a7f3d0;
+        }
+
+        #review-form-box .verified-check-pill {
+            background: transparent;
+        }
+
+        /* Review Input Box Container */
+        .review-box-container {
+            background: #ffffff;
+            border: 1.5px solid #e0e7ff;
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.07);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .review-box-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
+        }
+        .review-author-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            color: #4338ca;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .star-picker-wrapper {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 0.75rem 1.25rem;
+            background: #f8fafc;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
         .stars-select {
             display: flex;
-            gap: 0.5rem;
-            font-size: 1.5rem;
+            gap: 0.4rem;
+            font-size: 2rem;
             cursor: pointer;
+            line-height: 1;
         }
         .star-item {
             color: #cbd5e1;
-            transition: color 0.15s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+            user-select: none;
+        }
+        .star-item:hover {
+            transform: scale(1.25);
         }
         .star-item.active {
             color: #f59e0b;
+            text-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+        }
+        .star-meaning-badge {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #4f46e5;
+            padding: 0.3rem 0.85rem;
+            background: #ffffff;
+            border-radius: 5px;
+            border: 1px solid #e0e7ff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .quick-tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+        }
+        .quick-tag-chip {
+            font-size: 0.8rem;
+            padding: 0.35rem 0.8rem;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .quick-tag-chip:hover {
+            background: #e0e7ff;
+            color: #4338ca;
+            border-color: #c7d2fe;
+            transform: translateY(-1px);
+        }
+        .review-textarea-wrapper {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+        .review-textarea {
+            width: 100%;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            min-height: 110px;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            font-family: inherit;
+        }
+        .review-textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+        .char-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .review-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .btn-submit-review {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.6rem;
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.925rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: all 0.2s ease;
+        }
+        .btn-submit-review:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+        .btn-submit-review:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Review Item Card */
+        .review-item-card {
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+        .review-item-card:last-child {
+            border-bottom: none;
+        }
+        .review-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .review-user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .review-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+            flex-shrink: 0;
+        }
+        .review-comment-body {
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.6;
+            background: #f8fafc;
+            padding: 0.9rem 1.2rem;
+            border-radius: 5px;
+            border-left: 3px solid #4f46e5;
+            margin-top: 0.4rem;
         }
     </style>
 </head>
@@ -58,8 +314,7 @@
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
@@ -68,7 +323,7 @@
     <div class="container">
         <div id="event-header-container" class="event-header">
             <div class="event-info-col">
-                <span id="evt-category" class="badge badge-open" style="margin-bottom:0.75rem;">DANH MỤC</span>
+                <span id="evt-category" class="badge">DANH MỤC</span>
                 <h1 id="evt-title" style="font-size:2.2rem; font-weight:800; margin-bottom:1rem;">Đang tải thông tin...</h1>
                 <div class="meta-item">📍 <span id="evt-location">...</span></div>
                 <div class="meta-item">⏰ <span id="evt-time">...</span></div>
@@ -83,7 +338,7 @@
                     <div style="font-size:0.85rem; color:var(--text-secondary);">Chỗ còn trống</div>
                     <div id="evt-seats-stat" style="font-size:1.5rem; font-weight:800; color:var(--primary);">...</div>
                 </div>
-                <div id="selected-seat-indicator" style="display:none; font-size:0.9rem; background:#f1f5f9; padding:0.5rem; border-radius:6px;">
+                <div id="selected-seat-indicator" style="display:none; font-size:0.9rem; background:#f1f5f9; padding:0.5rem; border-radius:5px;">
                     Ghế đã chọn: <strong id="selected-seat-code" style="color:var(--primary);">...</strong>
                 </div>
                 <button id="register-btn" class="btn btn-primary" style="width:100%; padding:0.8rem;" onclick="handleRegistration()">
@@ -101,7 +356,7 @@
         <!-- SEAT MAP CONTAINER (If event has seat map) -->
         <div id="seat-map-section" style="display:none; margin-bottom:2rem;">
             <div class="card">
-                <h2 style="font-size:1.35rem; font-weight:700; margin-bottom:0.5rem;">Sơ Đồ & Chọn Chỗ Ngồi</h2>
+                <h2 style="font-size:1.35rem; font-weight:700; margin-bottom:0.5rem;">Sơ Đồ Chỗ Ngồi</h2>
                 <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1.5rem;">
                     Nhấp vào một ghế còn trống để chọn vị trí mong muốn trước khi bấm đăng ký.
                 </p>
@@ -119,32 +374,79 @@
         </div>
 
         <!-- REVIEWS & FEEDBACKS SECTION -->
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <div class="card" style="padding: 2rem;">
+            <!-- Header & Summary bar -->
+            <div class="reviews-header-card">
                 <div>
-                    <h2 style="font-size:1.35rem; font-weight:700;">Đánh Giá & Nhận Xét</h2>
-                    <span id="rating-summary" style="font-size:0.9rem; color:var(--text-secondary);"></span>
+                    <h2 style="font-size:1.35rem; font-weight:800; color:var(--text-primary); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+                        <span>💬 Đánh Giá & Nhận Xét</span>
+                    </h2>
+                    <div id="rating-summary" class="rating-count-pill">Đang tải đánh giá...</div>
+                </div>
+                <div class="rating-score-highlight">
+                    <div style="text-align:right;">
+                        <div class="rating-stars-gold" id="rating-overview-stars">★★★★★</div>
+                        <div style="font-size:0.775rem; color:var(--text-muted); margin-top:2px;">Điểm đánh giá trung bình</div>
+                    </div>
+                    <div class="rating-big-num" id="rating-big-score">0.0</div>
                 </div>
             </div>
 
             <!-- REVIEW SUBMISSION FORM (VISIBLE AFTER COMPLETION) -->
-            <div id="review-form-box" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:var(--radius-md); margin-bottom:2rem; border:1px solid var(--border-color);">
-                <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.5rem;">Gửi Đánh Giá Của Bạn</h3>
-                <div style="margin-bottom:1rem;">
+            <div id="review-form-box" class="review-box-container" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+                    <div>
+                        <div class="review-author-pill">
+                            Đang đánh giá với tên: <strong id="review-user-name">Bạn</strong>
+                        </div>
+                        <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-primary); margin:0.25rem 0 0.2rem;">Chia Sẻ Cảm Nghĩ Của Bạn</h3>
+                        <p style="font-size:0.875rem; color:var(--text-secondary); margin:0;">Ý kiến đóng góp thực tế từ bạn giúp sự kiện sau được tổ chức ngày càng tốt hơn.</p>
+                    </div>
+                    <span class="verified-check-pill">Người tham dự thực tế</span>
+                </div>
+
+                <!-- Star Picker -->
+                <div class="star-picker-wrapper">
+                    <span style="font-size:0.9rem; font-weight:600; color:var(--text-primary);">Mức độ hài lòng:</span>
                     <div class="stars-select" id="star-picker">
-                        <span class="star-item" data-val="1">★</span>
-                        <span class="star-item" data-val="2">★</span>
-                        <span class="star-item" data-val="3">★</span>
-                        <span class="star-item" data-val="4">★</span>
-                        <span class="star-item" data-val="5">★</span>
+                        <span class="star-item active" data-val="1">★</span>
+                        <span class="star-item active" data-val="2">★</span>
+                        <span class="star-item active" data-val="3">★</span>
+                        <span class="star-item active" data-val="4">★</span>
+                        <span class="star-item active" data-val="5">★</span>
                     </div>
                 </div>
-                <textarea id="review-comment" class="form-control" rows="3" placeholder="Chia sẻ cảm nghĩ và nhận xét của bạn về sự kiện..." style="width:100%; margin-bottom:1rem;"></textarea>
-                <button class="btn btn-primary btn-sm" onclick="submitReview()">Gửi Đánh Giá</button>
+
+                <!-- Quick suggestion chips -->
+                <div style="margin-bottom:0.75rem;">
+                    <div style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.4rem;">Gợi ý nhanh (nhấn để thêm):</div>
+                    <div class="quick-tags-container">
+                        <span class="quick-tag-chip" onclick="addQuickTag('Tổ chức rất chu đáo và chuyên nghiệp')">Tổ chức rất chu đáo</span>
+                        <span class="quick-tag-chip" onclick="addQuickTag('Nội dung cuốn hút, giàu kiến thức')">Nội dung cuốn hút</span>
+                        <span class="quick-tag-chip" onclick="addQuickTag('Diễn giả nhiệt tình, chia sẻ sâu')">Diễn giả nhiệt tình</span>
+                        <span class="quick-tag-chip" onclick="addQuickTag('Check-in vé QR mượt mà, tiện lợi')">Check-in QR mượt mà</span>
+                        <span class="quick-tag-chip" onclick="addQuickTag('Địa điểm và không gian rất đẹp')">Không gian đẹp</span>
+                    </div>
+                </div>
+
+                <!-- Textarea -->
+                <div class="review-textarea-wrapper">
+                    <textarea id="review-comment" class="review-textarea" rows="3" maxlength="500" placeholder="Hãy chia sẻ chi tiết về những điều bạn thích hoặc điểm ban tổ chức có thể cải thiện..."></textarea>
+                    <span id="char-count" class="char-counter">0 / 500 ký tự</span>
+                </div>
+
+                <!-- Action Button -->
+                <div class="review-actions-bar">
+                    <span style="font-size:0.825rem; color:var(--text-muted);">Đánh giá của bạn sẽ hiển thị công khai trên trang sự kiện.</span>
+                    <button id="btn-submit-review" class="btn-submit-review" onclick="submitReview()">
+                        Gửi Đánh Giá
+                    </button>
+                </div>
             </div>
 
+            <!-- List of reviews -->
             <div id="reviews-list">
-                <p style="color:var(--text-muted);">Đang tải đánh giá...</p>
+                <p style="color:var(--text-muted); padding:1rem 0;">Đang tải đánh giá...</p>
             </div>
         </div>
     </div>
@@ -189,38 +491,61 @@
 
                 const user = getUser();
                 const isAdmin = user && (user.role === 'ROLE_ADMIN' || user.role === 'ADMIN');
+                const isOrganizer = user && (user.role === 'ROLE_ORGANIZER' || user.role === 'ORGANIZER');
+                const isManager = isAdmin || isOrganizer;
                 const regBtn = document.getElementById('register-btn');
 
-                if (isAdmin) {
+                if (isManager) {
                     regBtn.style.display = 'none';
+                    const managerBox = document.getElementById('manager-action-box');
+                    if (managerBox) {
+                        managerBox.remove();
+                    }
                 } else if (currentEvent.status !== 'OPEN_FOR_REGISTRATION') {
                     regBtn.disabled = true;
-                    regBtn.textContent = currentEvent.status === 'FULL' ? 'Sự Kiện Đã Đủ Chỗ' : 'Không Mở Đăng Ký';
+                    regBtn.textContent = currentEvent.status === 'FULL' ? 'Sự Kiện Đã Đủ Chỗ' : 'Đã Đóng Đăng Ký';
                 }
 
-                // If seat map enabled and not admin, load seats
-                if (currentEvent.hasSeatMap && !isAdmin) {
+                // If seat map enabled:
+                if (currentEvent.hasSeatMap) {
                     document.getElementById('seat-map-section').style.display = 'block';
-                    seatPicker = new SeatPicker('seat-map-container', (seat) => {
-                        selectedSeat = seat;
-                        const ind = document.getElementById('selected-seat-indicator');
-                        if (seat) {
-                            ind.style.display = 'block';
-                            document.getElementById('selected-seat-code').textContent = `${seat.seatCode} (${seat.seatType})`;
-                        } else {
-                            ind.style.display = 'none';
-                        }
-                    });
+                    const subtitle = document.querySelector('#seat-map-section p');
+                    if (isManager) {
+                        if (subtitle) subtitle.textContent = 'Sơ đồ tổng quan tình trạng các chỗ ngồi trong hội trường (ghế màu xám đã được đặt, ghế sáng màu còn trống).';
+                        seatPicker = new SeatPicker('seat-map-container', null); // Chỉ xem, không chọn ghế
+                    } else {
+                        if (subtitle) subtitle.textContent = 'Nhấp vào một ghế còn trống để chọn vị trí mong muốn trước khi bấm đăng ký.';
+                        seatPicker = new SeatPicker('seat-map-container', (seat) => {
+                            selectedSeat = seat;
+                            const ind = document.getElementById('selected-seat-indicator');
+                            if (seat) {
+                                ind.style.display = 'block';
+                                document.getElementById('selected-seat-code').textContent = `${seat.seatCode} (${seat.seatType})`;
+                            } else {
+                                ind.style.display = 'none';
+                            }
+                        });
+                    }
                     const seats = await apiCall(`/events/public/${eventId}/seats`);
                     seatPicker.render(seats);
                 } else {
                     document.getElementById('seat-map-section').style.display = 'none';
                 }
 
-                // Check review form visibility
-                if (user && (currentEvent.status === 'COMPLETED' || new Date() > new Date(currentEvent.endTime))) {
-                    document.getElementById('review-form-box').style.display = 'block';
+                // Review form chỉ dành cho người tham gia (khách thực tế)
+                if (user && !isManager && (currentEvent.status === 'COMPLETED' || new Date() > new Date(currentEvent.endTime))) {
+                    const formBox = document.getElementById('review-form-box');
+                    if (formBox) {
+                        formBox.style.display = 'block';
+                        const userNameElem = document.getElementById('review-user-name');
+                        if (userNameElem) {
+                            userNameElem.textContent = user.fullName || user.username || 'Bạn';
+                        }
+                    }
                     setupStarPicker();
+                } else {
+                    const formBox = document.getElementById('review-form-box');
+                    if (formBox) formBox.style.display = 'none';
                 }
 
                 loadReviews();
@@ -278,6 +603,7 @@
 
         function setupStarPicker() {
             const stars = document.querySelectorAll('#star-picker .star-item');
+
             stars.forEach((s, idx) => {
                 s.addEventListener('click', () => {
                     selectedStar = idx + 1;
@@ -287,29 +613,118 @@
                     });
                 });
             });
+
             // Default 5 stars
+            selectedStar = 5;
             stars.forEach(s => s.classList.add('active'));
+
+            // Setup char counter
+            const commentInput = document.getElementById('review-comment');
+            const counter = document.getElementById('char-count');
+            if (commentInput && counter) {
+                commentInput.addEventListener('input', () => {
+                    counter.textContent = `${commentInput.value.length} / 500 ký tự`;
+                });
+            }
+        }
+
+        function addQuickTag(text) {
+            const commentInput = document.getElementById('review-comment');
+            if (!commentInput) return;
+            const current = commentInput.value.trim();
+            if (current.length > 0) {
+                if (!current.includes(text)) {
+                    commentInput.value = current + ' - ' + text;
+                }
+            } else {
+                commentInput.value = text;
+            }
+            commentInput.dispatchEvent(new Event('input'));
+            commentInput.focus();
         }
 
         async function loadReviews() {
             try {
                 const reviews = await apiCall(`/feedbacks/event/${eventId}`);
                 const list = document.getElementById('reviews-list');
-                document.getElementById('rating-summary').textContent = `⭐ ${currentEvent.averageRating} / 5 (${reviews.length} đánh giá)`;
+                const user = getUser();
+                const total = reviews.length;
 
-                if (reviews.length === 0) {
-                    list.innerHTML = '<p style="color:var(--text-muted);">Chưa có đánh giá nào cho sự kiện này.</p>';
+                // Tính điểm trung bình chuẩn xác từ danh sách reviews
+                const avgNum = total > 0 
+                    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / total) 
+                    : 0;
+                const avgText = avgNum > 0 ? avgNum.toFixed(1) : '0.0';
+
+                if (currentEvent) {
+                    currentEvent.averageRating = parseFloat(avgText);
+                }
+
+                // Cập nhật thống kê điểm
+                const summaryElem = document.getElementById('rating-summary');
+                if (summaryElem) {
+                    summaryElem.textContent = total > 0 ? `${total} đánh giá từ khách tham dự` : 'Chưa có đánh giá nào';
+                }
+
+                const bigScoreElem = document.getElementById('rating-big-score');
+                if (bigScoreElem) {
+                    bigScoreElem.textContent = avgText;
+                }
+
+                const starsElem = document.getElementById('rating-overview-stars');
+                if (starsElem) {
+                    const rounded = Math.round(avgNum);
+                    starsElem.textContent = '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
+                }
+
+                // Nếu user đã gửi đánh giá, hiển thị thông báo đã gửi
+                if (user && reviews.some(r => r.userId === user.id)) {
+                    const formBox = document.getElementById('review-form-box');
+                    if (formBox) {
+                        formBox.innerHTML = `
+                            <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:5px; color:#065f46;">
+                                <div style="font-size:2rem; line-height:1;">🎉</div>
+                                <div>
+                                    <div style="font-weight:700; font-size:1rem; margin-bottom:2px;">Cảm ơn bạn đã gửi đánh giá!</div>
+                                    <div style="font-size:0.875rem; color:#047857;">Nhận xét và góp ý của bạn đã được ghi nhận vào hệ thống.</div>
+                                </div>
+                            </div>
+                        `;
+                        formBox.style.display = 'block';
+                    }
+                }
+
+                if (total === 0) {
+                    list.innerHTML = `
+                        <div style="text-align:center; padding:3rem 1.5rem; color:var(--text-muted); background:#f8fafc; border-radius:5px; border:1px dashed var(--border-color);">
+                            <div style="font-size:2.5rem; margin-bottom:0.5rem;">💬</div>
+                            <h4 style="font-size:1rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.25rem;">Chưa có đánh giá nào cho sự kiện này</h4>
+                            <p style="font-size:0.875rem; margin:0;">Các khách tham gia đã hoàn tất Check-in có thể chia sẻ cảm nhận và mức độ hài lòng ở ô bên trên.</p>
+                        </div>
+                    `;
                     return;
                 }
 
                 list.innerHTML = reviews.map(r => `
-                    <div style="border-bottom:1px solid var(--border-color); padding:1rem 0;">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
-                            <strong>${r.userName}</strong>
-                            <span style="color:#f59e0b; font-weight:700;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                    <div class="review-item-card">
+                        <div class="review-item-header">
+                            <div class="review-user-info">
+                                <div class="review-avatar">${(r.userName || 'U').trim().charAt(0).toUpperCase()}</div>
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                        <strong style="color:var(--text-primary); font-size:0.95rem;">${r.userName}</strong>
+                                        <span class="verified-check-pill" style="font-size:0.75rem; padding:0.15rem 0.55rem;">✓ Đã tham dự</span>
+                                    </div>
+                                    <span style="font-size:0.785rem; color:var(--text-muted);">${formatDateTime(r.createdAt)}</span>
+                                </div>
+                            </div>
+                            <div style="color:#f59e0b; font-weight:700; font-size:1.15rem; letter-spacing:1px;">
+                                ${'★'.repeat(r.rating)}${'<span style="color:#cbd5e1;">★</span>'.repeat(5 - r.rating)}
+                            </div>
                         </div>
-                        <p style="color:var(--text-secondary); font-size:0.925rem;">${r.comment || 'Không có bình luận'}</p>
-                        <span style="font-size:0.775rem; color:var(--text-muted);">${formatDateTime(r.createdAt)}</span>
+                        <div class="review-comment-body">
+                            ${r.comment ? r.comment : '<em style="color:var(--text-muted);">Khách tham dự không để lại bình luận chi tiết.</em>'}
+                        </div>
                     </div>
                 `).join('');
             } catch (e) {
@@ -318,19 +733,31 @@
         }
 
         async function submitReview() {
-            const comment = document.getElementById('review-comment').value.trim();
+            const commentInput = document.getElementById('review-comment');
+            const comment = commentInput ? commentInput.value.trim() : '';
+            const submitBtn = document.getElementById('btn-submit-review');
+
             try {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span>Đang gửi... ⏳</span>';
+                }
+
                 await apiCall('/feedbacks', 'POST', {
                     eventId: currentEvent.id,
                     rating: selectedStar,
                     comment: comment
                 });
-                showToast('Cảm ơn bạn đã gửi đánh giá!', 'success');
-                document.getElementById('review-comment').value = '';
-                document.getElementById('review-form-box').style.display = 'none';
-                loadReviews();
+
+                showToast('Cảm ơn bạn đã gửi đánh giá thành công!', 'success');
+                if (commentInput) commentInput.value = '';
+                await loadReviews();
             } catch (err) {
                 showToast(err.message, 'error');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Gửi Đánh Giá';
+                }
             }
         }
 

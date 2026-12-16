@@ -44,5 +44,9 @@ public class RegistrationDtos {
         private String eventStatus;
         private LocalDateTime registeredAt;
         private LocalDateTime cancelledAt;
+        private Boolean hasFeedback;
+        private Integer feedbackRating;
+        private String feedbackComment;
+        private LocalDateTime feedbackCreatedAt;
     }
 }

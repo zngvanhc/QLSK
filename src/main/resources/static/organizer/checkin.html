@@ -7,6 +7,7 @@
     <title>Kiểm Soát Check-in Mã QR - Ban Tổ Chức</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/organizer-home.js" defer></script>
     <!-- html5-qrcode library for fast browser camera scanner -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
@@ -16,17 +17,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">BTC</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
-                <li><a href="/organizer/index.html">Tổng quan</a></li>
                 <li><a href="/organizer/events.html">Quản lý sự kiện</a></li>
                 <li><a href="/organizer/event-list.html">Danh sách sự kiện</a></li>
                 <li><a href="/organizer/checkin.html" class="active">Check-in Mã QR</a></li>
                 <li><a href="/organizer/reports.html">Báo cáo và thống kê</a></li>
-                <li><a href="/organizer/profile.html">Thông tin cá nhân</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="#thong-tin-ca-nhan" data-embedded-page="/organizer/profile.html">Thông tin cá nhân</a></li>
+                <li><a href="#trang-chu" data-embedded-page="/">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -35,32 +34,59 @@
         </aside>
 
         <!-- MAIN CONTENT -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
-                <h1 class="page-title">Trạm Kiểm Soát Check-in Bằng Mã QR</h1>
-                <div id="user-display" style="font-weight:600;"></div>
+                <h1 class="page-title">Trang Ban Tổ Chức</h1>
+                <div id="user-name-display" class="dashboard-user-name">Ban Tổ Chức</div>
             </div>
 
             <div class="content-body">
                 <div class="card" style="max-width:680px; margin:0 auto 2rem;">
+                    <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:1rem;">Trạm Kiểm Soát Check-in Bằng Mã QR</h2>
                     <div style="margin-bottom:1.5rem;">
                         <label for="event-select" style="display:block; font-weight:700; margin-bottom:0.5rem;">Chọn Sự
                             Kiện Cần Check-in:</label>
                         <select id="event-select" class="form-control"
-                            style="width:100%; padding:0.75rem; font-size:1rem; border-radius:8px; border:1px solid var(--border-color);">
+                            style="width:100%; padding:0.75rem; font-size:1rem; border-radius:5px; border:1px solid var(--border-color);">
                             <option value="">-- Đang tải danh sách sự kiện --</option>
                         </select>
                     </div>
 
                     <!-- QR CAMERA SCANNER -->
                     <div class="scanner-container">
+                        <!-- Camera Selector (If multiple cameras detected) -->
+                        <div id="camera-select-container" style="display:none; margin-bottom:1rem; text-align:left;">
+                            <label for="camera-select" style="display:block; font-size:0.85rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.35rem;">
+                                📷 Thiết Bị Camera:
+                            </label>
+                            <select id="camera-select" class="form-control" style="width:100%; padding:0.5rem; font-size:0.9rem; border-radius:5px; border:1px solid var(--border-color);"></select>
+                        </div>
+
                         <div id="reader"></div>
 
-                        <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:1rem;">
-                            <button id="start-cam-btn" class="btn btn-primary btn-sm" onclick="startScanner()">Bật
-                                Camera Quét QR</button>
-                            <button id="stop-cam-btn" class="btn btn-outline btn-sm" onclick="stopScanner()"
-                                style="display:none;">Tắt Camera</button>
+                        <!-- Action Buttons -->
+                        <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;">
+                            <button id="start-cam-btn" class="btn btn-primary btn-sm" onclick="startScanner()">
+                                📷 Bật Camera Quét QR
+                            </button>
+                            <button id="stop-cam-btn" class="btn btn-outline btn-sm" onclick="stopScanner()" style="display:none; color:var(--danger); border-color:var(--danger);">
+                                ⏹️ Tắt Camera
+                            </button>
+                        </div>
+
+                        <!-- CAMERA IN USE / PERMISSION DIAGNOSTIC BOX -->
+                        <div id="cam-error-box" style="display:none; margin-top:1.25rem; padding:1rem 1.25rem; background:#fffbeb; border:1px solid #fde68a; border-radius:5px; text-align:left; font-size:0.875rem; color:#92400e; line-height:1.5;">
+                            <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+                                <span>⚠️ Camera đang bị chiếm quyền sử dụng (Device in use)</span>
+                            </div>
+                            <p style="margin:0 0 0.5rem 0;">Webcam trên máy tính của bạn đang bị khóa bởi một ứng dụng khác hoặc tab trình duyệt khác.</p>
+                            <div style="font-weight:700; margin-bottom:0.25rem;">Các cách xử lý nhanh:</div>
+                            <ol style="margin:0 0 0.6rem 1.25rem; padding:0;">
+                                <li>Kiểm tra và tắt các ứng dụng gọi video/camera: <strong>Zoom, Google Meet, Teams, Zalo, OBS, Camera app...</strong></li>
+                                <li>Đóng bớt các tab trình duyệt khác có thể đang mở camera.</li>
+                                <li>Nếu máy có nhiều camera, chọn camera khác ở mục <em>"Thiết Bị Camera"</em> phía trên rồi bấm lại.</li>
+                                <li>Hoặc dùng chức năng <strong>"Nhập mã Token thủ công"</strong> bên dưới để check-in ngay mà không cần bật camera!</li>
+                            </ol>
                         </div>
 
                         <!-- MANUAL TOKEN INPUT FALLBACK -->
@@ -71,7 +97,7 @@
                             <div style="display:flex; gap:0.5rem;">
                                 <input type="text" id="manual-token" class="form-control"
                                     placeholder="Ví dụ: QLSK-EVT1-TKT..."
-                                    style="flex:1; padding:0.6rem; border:1px solid var(--border-color); border-radius:6px;">
+                                    style="flex:1; padding:0.6rem; border:1px solid var(--border-color); border-radius:5px;">
                                 <button onclick="checkInManual()" class="btn btn-primary btn-sm">Xác Nhận</button>
                             </div>
                         </div>
@@ -97,9 +123,6 @@
         let isProcessing = false;
 
         async function loadOrganizerEvents() {
-            const user = getUser();
-            document.getElementById('user-display').textContent = `Xin chào, ${user.fullName}`;
-
             try {
                 const events = await apiCall('/organizer/events/my');
                 const select = document.getElementById('event-select');
@@ -108,7 +131,7 @@
                 events.forEach(e => {
                     const opt = document.createElement('option');
                     opt.value = e.id;
-                    opt.textContent = `${e.title} (${e.statusText})`;
+                    opt.textContent = e.title;
                     select.appendChild(opt);
                 });
 
@@ -145,7 +168,7 @@
                 details.innerHTML = `
                     <div>Người tham dự: <strong>${res.attendeeName}</strong></div>
                     <div>Email: <strong>${res.attendeeEmail}</strong></div>
-                    <div>Vị trí ghế: <strong style="color:var(--primary); font-size:1.1rem;">${res.seatCode}</strong></div>
+                    <div>Vị trí ghế: ${res.seatCode}</div>
                     <div>Mã lượt đăng ký: <code>${res.registrationCode}</code></div>
                     <div style="font-size:0.8rem; margin-top:4px;">Thời gian: ${formatDateTime(res.checkInTime)}</div>
                 `;
@@ -173,35 +196,162 @@
             processCheckInToken(token);
         }
 
-        function startScanner() {
-            html5QrCode = new Html5Qrcode("reader");
-            html5QrCode.start(
-                { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 250, height: 250 } },
-                (decodedText) => {
-                    processCheckInToken(decodedText);
-                },
-                (errorMessage) => {
-                    // Ignore transient frame errors
-                }
-            ).then(() => {
-                document.getElementById('start-cam-btn').style.display = 'none';
-                document.getElementById('stop-cam-btn').style.display = 'inline-flex';
-            }).catch(err => {
-                showToast('Không thể mở camera: ' + err, 'error');
-            });
+        function hideCamError() {
+            const errBox = document.getElementById('cam-error-box');
+            if (errBox) errBox.style.display = 'none';
         }
 
-        function stopScanner() {
-            if (html5QrCode) {
-                html5QrCode.stop().then(() => {
-                    document.getElementById('start-cam-btn').style.display = 'inline-flex';
-                    document.getElementById('stop-cam-btn').style.display = 'none';
-                });
+        function handleCameraError(err) {
+            const errStr = (err && (err.name || err.message || err.toString())) || '';
+            const errBox = document.getElementById('cam-error-box');
+
+            if (errStr.includes('NotReadableError') || errStr.includes('Device in use') || errStr.includes('in use')) {
+                if (errBox) errBox.style.display = 'block';
+                showToast('Camera đang bận (được ứng dụng khác như Zoom, Teams, Zalo, OBS sử dụng). Vui lòng xem hướng dẫn bên dưới.', 'error');
+            } else if (errStr.includes('NotAllowedError') || errStr.includes('Permission denied')) {
+                showToast('Bạn chưa cấp quyền truy cập Camera cho trình duyệt. Vui lòng cho phép trong biểu tượng ổ khóa cạnh URL.', 'error');
+            } else if (errStr.includes('NotFoundError') || errStr.includes('DevicesNotFoundError')) {
+                showToast('Không tìm thấy thiết bị Camera trên máy tính. Vui lòng cắm Webcam hoặc nhập mã token thủ công.', 'error');
+            } else {
+                if (errBox) errBox.style.display = 'block';
+                showToast('Không thể mở camera: ' + errStr, 'error');
             }
         }
 
-        document.addEventListener('DOMContentLoaded', loadOrganizerEvents);
+        async function detectAvailableCameras() {
+            try {
+                if (typeof Html5Qrcode !== 'undefined' && Html5Qrcode.getCameras) {
+                    const cameras = await Html5Qrcode.getCameras();
+                    if (cameras && cameras.length > 0) {
+                        const select = document.getElementById('camera-select');
+                        const container = document.getElementById('camera-select-container');
+                        select.innerHTML = '';
+                        cameras.forEach((cam, i) => {
+                            const opt = document.createElement('option');
+                            opt.value = cam.id;
+                            opt.textContent = cam.label || `Camera ${i + 1}`;
+                            select.appendChild(opt);
+                        });
+                        if (cameras.length > 1) {
+                            container.style.display = 'block';
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not enumerate cameras:', e);
+            }
+        }
+
+        async function startScanner() {
+            hideCamError();
+            const eventId = document.getElementById('event-select').value;
+            if (!eventId) {
+                showToast('Vui lòng chọn sự kiện trước khi quét!', 'error');
+                return;
+            }
+
+            const startBtn = document.getElementById('start-cam-btn');
+            const stopBtn = document.getElementById('stop-cam-btn');
+
+            startBtn.disabled = true;
+            startBtn.textContent = 'Đang khởi động...';
+
+            // Dừng scanner cũ nếu còn chạy
+            try {
+                if (html5QrCode && html5QrCode.isScanning) {
+                    await html5QrCode.stop().catch(() => {});
+                }
+            } catch (e) {}
+
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+
+            // Chọn camera theo cấu hình
+            const select = document.getElementById('camera-select');
+            let cameraConfig;
+            if (select && select.value) {
+                cameraConfig = { deviceId: { exact: select.value } };
+            } else {
+                cameraConfig = { facingMode: "environment" };
+            }
+
+            const scanConfig = {
+                fps: 10,
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0
+            };
+
+            try {
+                await html5QrCode.start(
+                    cameraConfig,
+                    scanConfig,
+                    (decodedText) => {
+                        processCheckInToken(decodedText);
+                    },
+                    (errorMessage) => {}
+                );
+
+                startBtn.style.display = 'none';
+                startBtn.disabled = false;
+                startBtn.textContent = '📷 Bật Camera Quét QR';
+                stopBtn.style.display = 'inline-flex';
+                showToast('Camera đã sẵn sàng quét mã QR!', 'success');
+
+                // Tải lại danh sách camera nếu trước đó chưa có nhãn
+                detectAvailableCameras();
+
+            } catch (err) {
+                console.warn('Lần thử camera đầu tiên không thành công, thử chế độ tương thích fallback...', err);
+
+                // Thử fallback sang camera trước (user-facing) hoặc camera mặc định (rất phổ biến trên laptop/PC Windows)
+                try {
+                    await html5QrCode.start(
+                        { facingMode: "user" },
+                        scanConfig,
+                        (decodedText) => processCheckInToken(decodedText),
+                        () => {}
+                    );
+                    startBtn.style.display = 'none';
+                    startBtn.disabled = false;
+                    startBtn.textContent = '📷 Bật Camera Quét QR';
+                    stopBtn.style.display = 'inline-flex';
+                    showToast('Đã kết nối camera (chế độ tự động)!', 'success');
+                    return;
+                } catch (fallbackErr) {
+                    console.error('Tất cả lần thử mở camera đều thất bại:', fallbackErr);
+                    startBtn.disabled = false;
+                    startBtn.textContent = '📷 Bật Camera Quét QR';
+                    handleCameraError(fallbackErr || err);
+                }
+            }
+        }
+
+        async function stopScanner() {
+            if (html5QrCode) {
+                try {
+                    if (html5QrCode.isScanning) {
+                        await html5QrCode.stop();
+                    }
+                } catch (e) {
+                    console.warn('Error stopping scanner:', e);
+                } finally {
+                    document.getElementById('start-cam-btn').style.display = 'inline-flex';
+                    document.getElementById('stop-cam-btn').style.display = 'none';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOrganizerEvents();
+            detectAvailableCameras();
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(() => {});
+            }
+        });
     </script>
 </body>
 

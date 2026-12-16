@@ -7,6 +7,7 @@
     <title>Danh Sách Sự Kiện - Ban Tổ Chức</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/organizer-home.js" defer></script>
     <style>
         .table-wrapper {
             overflow-x: auto;
@@ -31,7 +32,7 @@
             color: var(--text-primary);
             background-color: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 5px;
             outline: none;
             transition: all 0.2s ease;
             box-sizing: border-box;
@@ -41,6 +42,15 @@
         .form-control:focus {
             border-color: var(--primary) !important;
             box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+        }
+
+        #event-list-table-body .badge {
+            background: transparent;
+            padding: 0;
+        }
+
+        #event-list-table-body .badge.badge-completed {
+            color: #b91c1c;
         }
 
         /* MODAL STYLES */
@@ -131,17 +141,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">BTC</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
-                <li><a href="/organizer/index.html">Tổng quan</a></li>
                 <li><a href="/organizer/events.html">Quản lý sự kiện</a></li>
                 <li><a href="/organizer/event-list.html" class="active">Danh sách sự kiện</a></li>
                 <li><a href="/organizer/checkin.html">Check-in Mã QR</a></li>
                 <li><a href="/organizer/reports.html">Báo cáo và thống kê</a></li>
-                <li><a href="/organizer/profile.html">Thông tin cá nhân</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="#thong-tin-ca-nhan" data-embedded-page="/organizer/profile.html">Thông tin cá nhân</a></li>
+                <li><a href="#trang-chu" data-embedded-page="/">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -150,10 +158,10 @@
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
-                <h1 class="page-title">Danh Sách Sự Kiện</h1>
-                <div id="user-name-display" style="font-weight:600; color:var(--primary);">Ban Tổ Chức</div>
+                <h1 class="page-title">Trang Ban Tổ Chức</h1>
+                <div id="user-name-display" class="dashboard-user-name">Ban Tổ Chức</div>
             </div>
 
             <div class="content-body">
@@ -165,30 +173,18 @@
                             <p style="font-size:0.875rem; color:var(--text-secondary);">Xem chi tiết sự kiện và theo
                                 dõi danh sách người đăng ký, điểm danh check-in.</p>
                         </div>
-                        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                            <input type="text" id="search-event-list" onkeyup="filterEventList()"
-                                class="form-control" placeholder="Tìm theo tên sự kiện, BTC, danh mục..."
-                                style="width:260px; max-width:100%;">
-                            <select id="filter-event-list-status" class="form-control"
-                                style="width:180px; max-width:100%; cursor:pointer;"
-                                onchange="filterEventList()">
-                                <option value="">Tất cả trạng thái</option>
-                                <option value="OPEN_FOR_REGISTRATION">Đang mở đăng ký</option>
-                                <option value="FULL">Đã đủ chỗ</option>
-                                <option value="ONGOING">Đang diễn ra</option>
-                                <option value="COMPLETED">Đã kết thúc</option>
-                                <option value="DRAFT">Chờ duyệt (Nháp)</option>
-                            </select>
-                        </div>
+                        <input type="search" id="search-event-list" oninput="filterEventList()"
+                            class="form-control" placeholder="Tìm theo tên sự kiện hoặc danh mục..."
+                            aria-label="Tìm sự kiện theo tên hoặc danh mục" style="width:min(18rem, 100%);">
                     </div>
 
                     <div class="table-wrapper" style="overflow-x:auto;">
                         <table class="data-table" id="event-list-table">
                             <thead>
                                 <tr>
+                                    <th scope="col" class="event-list-index">STT</th>
                                     <th>Tên Sự Kiện</th>
                                     <th>Danh Mục</th>
-                                    <th>Ban Tổ Chức</th>
                                     <th>Thời Gian</th>
                                     <th style="text-align:center;">Chỗ Ngồi / Đăng Ký</th>
                                     <th style="text-align:center;">Trạng Thái</th>
@@ -233,24 +229,24 @@
                             style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#166534; font-weight:600; display:block;">Đã
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Đã
                             check-in</span>
-                        <span id="att-count-checked" style="font-size:1.35rem; font-weight:800; color:#16a34a;">-</span>
+                        <span id="att-count-checked" style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#92400e; font-weight:600; display:block;">Chưa
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Chưa
                             check-in</span>
                         <span id="att-count-unchecked"
-                            style="font-size:1.35rem; font-weight:800; color:#d97706;">-</span>
+                            style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                     <div
-                        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius-md); padding:0.75rem 1rem;">
-                        <span style="font-size:0.75rem; color:#1e40af; font-weight:600; display:block;">Tỷ lệ tham
+                        style="background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1rem;">
+                        <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; display:block;">Tỷ lệ tham
                             dự</span>
                         <span id="att-count-rate"
-                            style="font-size:1.35rem; font-weight:800; color:var(--primary);">-</span>
+                            style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">-</span>
                     </div>
                 </div>
 
@@ -310,13 +306,8 @@
 
         async function loadEvents() {
             try {
-                const user = getUser();
-                if (user) {
-                    document.getElementById('user-name-display').textContent = `Ban Tổ Chức: ${user.fullName || user.username}`;
-                }
-
                 allEventsData = await apiCall('/organizer/events/my');
-                renderEventListTable(allEventsData);
+                filterEventList();
             } catch (err) {
                 showToast(err.message, 'error');
             }
@@ -331,18 +322,18 @@
                 return;
             }
 
-            tbody.innerHTML = events.map(e => {
+            tbody.innerHTML = events.map((e, index) => {
                 const safeTitle = (e.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                 return `
                     <tr>
+                        <td class="event-list-index">${index + 1}</td>
                         <td><strong>${e.title}</strong></td>
                         <td>${e.categoryName || '-'}</td>
-                        <td>${e.organizerName || '-'}</td>
                         <td style="font-size:0.85rem;">${formatDateTime(e.startTime)}</td>
                         <td style="text-align:center;"><strong>${e.registeredAttendees}</strong> / ${e.maxAttendees}</td>
                         <td style="text-align:center;"><span class="badge ${getStatusBadge(e.status)}">${e.statusText}</span></td>
                         <td style="text-align:center;">
-                            <button onclick="openEventAttendeesModal(${e.id}, '${safeTitle}')" class="btn btn-outline btn-sm">Danh sách đăng ký</button>
+                            <button onclick="openEventAttendeesModal(${e.id}, '${safeTitle}')" class="btn btn-outline btn-table-action">Danh sách đăng ký</button>
                         </td>
                     </tr>
                 `;
@@ -350,20 +341,10 @@
         }
 
         function filterEventList() {
-            const q = (document.getElementById('search-event-list')?.value || '').toLowerCase().trim();
-            const status = document.getElementById('filter-event-list-status')?.value || '';
-
-            let filtered = allEventsData || [];
-            if (status) {
-                filtered = filtered.filter(e => e.status === status);
-            }
-            if (q) {
-                filtered = filtered.filter(e =>
-                    (e.title && e.title.toLowerCase().includes(q)) ||
-                    (e.organizerName && e.organizerName.toLowerCase().includes(q)) ||
-                    (e.categoryName && e.categoryName.toLowerCase().includes(q))
-                );
-            }
+            const keyword = document.getElementById('search-event-list').value.trim().toLowerCase();
+            const filtered = keyword ? allEventsData.filter(event =>
+                [event.title, event.categoryName].some(value => value?.toLowerCase().includes(keyword))
+            ) : allEventsData;
             renderEventListTable(filtered);
         }
 
@@ -468,8 +449,8 @@
 
             tbody.innerHTML = filtered.map((item, index) => {
                 const checkInBadge = item.isCheckedIn
-                    ? `<span class="badge badge-open" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;">Đã check-in</span><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${formatDateTime(item.checkInTime)}</div>`
-                    : `<span class="badge badge-full" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">Chưa check-in</span>`;
+                    ? `<span style="font-weight:600; color:#15803d;">Đã check-in</span><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${formatDateTime(item.checkInTime)}</div>`
+                    : `<span style="font-weight:600; color:#b91c1c;">Chưa check-in</span>`;
 
                 return `
                     <tr>
@@ -478,7 +459,7 @@
                         <td><strong>${item.userName || '-'}</strong></td>
                         <td>${item.userEmail || '-'}</td>
                         <td>${item.userPhone || '-'}</td>
-                        <td>${item.seatCode ? `<span class="badge" style="background:#e0e7ff; color:#3730a3; font-weight:700;">${item.seatCode}</span>` : '-'}</td>
+                        <td><span style="font-weight:600; color:var(--text-primary);">${item.seatCode || '-'}</span></td>
                         <td style="font-size:0.8rem;">${formatDateTime(item.registeredAt)}</td>
                         <td>${checkInBadge}</td>
                     </tr>

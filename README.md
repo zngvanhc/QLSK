@@ -104,7 +104,7 @@ d:\QLSK\
                 ├── event-detail.html          # Chi tiết sự kiện, chọn ghế ngồi, đánh giá
                 ├── my-tickets.html            # Trang vé của tôi (hiển thị mã QR Code & hủy vé)
                 ├── organizer\                 # Kênh dành cho Ban Tổ Chức
-                │   ├── index.html             # Tổng quan hoạt động BTC
+                │   ├── index.html             # Chuyển hướng tới trang quản lý sự kiện
                 │   ├── events.html            # Danh sách & chuyển đổi trạng thái sự kiện
                 │   ├── event-form.html        # Tạo sự kiện mới, sinh sơ đồ ghế, lập dự toán
                 │   ├── checkin.html           # Trạm quét Camera QR Check-in thời gian thực
@@ -144,6 +144,6 @@ mvn spring-boot:run
 ### Bước 3: Truy Cập Ứng Dụng Trên Trình Duyệt
 - **Trang chủ khách / Người tham gia:** [http://localhost:8080](http://localhost:8080)
 - **Trang đăng nhập:** [http://localhost:8080/login.html](http://localhost:8080/login.html)
-- **Kênh Ban Tổ Chức:** [http://localhost:8080/organizer/index.html](http://localhost:8080/organizer/index.html)
+- **Kênh Ban Tổ Chức:** [http://localhost:8080/organizer/events.html](http://localhost:8080/organizer/events.html)
 - **Trạm quét QR Check-in:** [http://localhost:8080/organizer/checkin.html](http://localhost:8080/organizer/checkin.html)
 - **Bảng Quản Trị Admin:** [http://localhost:8080/admin/index.html](http://localhost:8080/admin/index.html)

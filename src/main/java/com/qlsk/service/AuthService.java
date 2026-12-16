@@ -54,6 +54,11 @@ public class AuthService {
 
     @Transactional
     public UserProfileDto register(RegisterRequest request) {
+        String roleName = request.getRole() == null ? "ROLE_ATTENDEE" : request.getRole();
+        if (!"ROLE_ATTENDEE".equals(roleName) && !"ROLE_ORGANIZER".equals(roleName)) {
+            throw new IllegalArgumentException("Vai trò đăng ký phải là Người tham gia hoặc Ban tổ chức");
+        }
+
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("Tên đăng nhập đã tồn tại trên hệ thống");
         }
@@ -62,8 +67,8 @@ public class AuthService {
             throw new RuntimeException("Email đã được đăng ký trên hệ thống");
         }
 
-        Role attendeeRole = roleRepository.findByName("ROLE_ATTENDEE")
-                .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_ATTENDEE").build()));
+        Role role = roleRepository.findByName(roleName)
+                .orElseGet(() -> roleRepository.save(Role.builder().name(roleName).build()));
 
         User user = User.builder()
                 .username(request.getUsername().trim())
@@ -71,7 +76,7 @@ public class AuthService {
                 .fullName(request.getFullName().trim())
                 .email(request.getEmail().trim().toLowerCase())
                 .phone(request.getPhone())
-                .role(attendeeRole)
+                .role(role)
                 .isActive(true)
                 .build();
 

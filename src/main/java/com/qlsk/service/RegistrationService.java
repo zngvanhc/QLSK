@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,6 +24,7 @@ public class RegistrationService {
     private final UserRepository userRepository;
     private final SeatRepository seatRepository;
     private final CheckInRepository checkInRepository;
+    private final FeedbackRepository feedbackRepository;
     private final QrCodeService qrCodeService;
 
     @Transactional
@@ -30,8 +32,14 @@ public class RegistrationService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
 
-        if (user.getRole() != null && "ROLE_ADMIN".equalsIgnoreCase(user.getRole().getName())) {
-            throw new RuntimeException("Tài khoản Quản trị viên (Admin) không tham gia đăng ký sự kiện!");
+        if (user.getRole() != null) {
+            String roleName = user.getRole().getName();
+            if ("ROLE_ADMIN".equalsIgnoreCase(roleName) || "ADMIN".equalsIgnoreCase(roleName)) {
+                throw new RuntimeException("Tài khoản Quản trị viên (Admin) không tham gia đăng ký sự kiện!");
+            }
+            if ("ROLE_ORGANIZER".equalsIgnoreCase(roleName) || "ORGANIZER".equalsIgnoreCase(roleName)) {
+                throw new RuntimeException("Tài khoản Ban tổ chức không được phép đăng ký tham gia sự kiện!");
+            }
         }
 
         Event event = eventRepository.findById(request.getEventId())
@@ -162,28 +170,10 @@ public class RegistrationService {
         }
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<TicketDto> getUserTickets(Long userId) {
         List<Registration> userRegs = registrationRepository.findByUserIdOrderByRegisteredAtDesc(userId);
-        List<Registration> activeRegs = new ArrayList<>();
-
-        for (Registration reg : userRegs) {
-            Event event = reg.getEvent();
-            if (event.getStatus() == EventStatus.COMPLETED) {
-                // Tự động xóa vé khi sự kiện đã kết thúc
-                if (reg.getSeat() != null) {
-                    Seat seat = reg.getSeat();
-                    seat.setIsBooked(false);
-                    seatRepository.save(seat);
-                }
-                checkInRepository.findByRegistrationId(reg.getId()).ifPresent(checkInRepository::delete);
-                registrationRepository.delete(reg);
-            } else {
-                activeRegs.add(reg);
-            }
-        }
-
-        return activeRegs.stream()
+        return userRegs.stream()
                 .map(this::toTicketDto)
                 .collect(Collectors.toList());
     }
@@ -228,6 +218,9 @@ public class RegistrationService {
             qrBase64 = qrCodeService.generateQrCodeBase64(reg.getQrCodeToken());
         }
 
+        Optional<Feedback> feedbackOpt = feedbackRepository.findByEventIdAndUserId(
+                reg.getEvent().getId(), reg.getUser().getId());
+
         return TicketDto.builder()
                 .id(reg.getId())
                 .registrationCode(reg.getRegistrationCode())
@@ -249,6 +242,10 @@ public class RegistrationService {
                 .checkInTime(checkInTime)
                 .registeredAt(reg.getRegisteredAt())
                 .cancelledAt(reg.getCancelledAt())
+                .hasFeedback(feedbackOpt.isPresent())
+                .feedbackRating(feedbackOpt.map(Feedback::getRating).orElse(null))
+                .feedbackComment(feedbackOpt.map(Feedback::getComment).orElse(null))
+                .feedbackCreatedAt(feedbackOpt.map(Feedback::getCreatedAt).orElse(null))
                 .build();
     }
 }

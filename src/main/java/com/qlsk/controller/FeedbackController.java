@@ -29,4 +29,12 @@ public class FeedbackController {
     public ResponseEntity<List<FeedbackResponseDto>> getEventFeedbacks(@PathVariable Long eventId) {
         return ResponseEntity.ok(feedbackService.getEventFeedbacks(eventId));
     }
+
+    @GetMapping("/my-feedback/{eventId}")
+    public ResponseEntity<FeedbackResponseDto> getMyFeedback(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long eventId) {
+        FeedbackResponseDto dto = feedbackService.getMyFeedback(principal.getId(), eventId);
+        return ResponseEntity.ok(dto);
+    }
 }

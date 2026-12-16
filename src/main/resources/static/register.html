@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,17 +8,32 @@
     <link rel="stylesheet" href="/css/style.css">
     <style>
         .auth-container {
-            max-width: 480px;
-            margin: 3rem auto;
+            max-width: 800px;
+            margin: 1rem auto;
             background: #ffffff;
             border-radius: var(--radius-lg);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-xl);
-            padding: 2.5rem;
+            padding: clamp(1.25rem, 4vw, 2.5rem);
         }
-        .form-group {
-            margin-bottom: 1.2rem;
+
+        #register-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem 1.25rem;
         }
+
+        #submit-btn {
+            grid-column: 1 / -1;
+            padding: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            #register-form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
         .form-group label {
             display: block;
             font-size: 0.9rem;
@@ -25,6 +41,7 @@
             margin-bottom: 0.4rem;
             color: var(--text-primary);
         }
+
         .form-control {
             width: 100%;
             padding: 0.75rem 1rem;
@@ -33,17 +50,18 @@
             font-size: 0.95rem;
             outline: none;
         }
+
         .form-control:focus {
             border-color: var(--primary);
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
@@ -51,9 +69,9 @@
 
     <div class="container">
         <div class="auth-container">
-            <h2 style="font-size:1.75rem; font-weight:800; margin-bottom:0.5rem; text-align:center;">Đăng Ký Thành Viên</h2>
+            <h2 style="font-size:1.75rem; font-weight:800; margin-bottom:0.5rem; text-align:center;">Đăng ký</h2>
             <p style="color:var(--text-secondary); font-size:0.9rem; text-align:center; margin-bottom:1.75rem;">
-                Tạo tài khoản để đăng ký tham gia các sự kiện hấp dẫn
+                Tạo tài khoản để tham gia hoặc tổ chức sự kiện.
             </p>
 
             <form id="register-form">
@@ -74,17 +92,25 @@
                     <input type="tel" id="phone" class="form-control" placeholder="09xxxxxxxx">
                 </div>
                 <div class="form-group">
+                    <label for="role">Vai trò</label>
+                    <select id="role" class="form-control" required>
+                        <option value="ROLE_ATTENDEE">Người tham gia</option>
+                        <option value="ROLE_ORGANIZER">Ban tổ chức</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="password">Mật khẩu</label>
                     <input type="password" id="password" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
                 </div>
 
-                <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%; padding:0.8rem; margin-top:0.5rem;">
+                <button type="submit" id="submit-btn" class="btn btn-primary">
                     Hoàn Tất Đăng Ký
                 </button>
             </form>
 
             <div style="text-align:center; margin-top:1.25rem; font-size:0.9rem;">
-                Đã có tài khoản? <a href="/login.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Đăng nhập</a>
+                Đã có tài khoản? <a href="/login.html"
+                    style="color:var(--primary); font-weight:600; text-decoration:none;">Đăng nhập</a>
             </div>
         </div>
     </div>
@@ -98,6 +124,7 @@
             const username = document.getElementById('username').value.trim();
             const email = document.getElementById('email').value.trim();
             const phone = document.getElementById('phone').value.trim();
+            const role = document.getElementById('role').value;
             const password = document.getElementById('password').value;
             const btn = document.getElementById('submit-btn');
 
@@ -106,7 +133,7 @@
                 btn.textContent = 'Đang tạo tài khoản...';
 
                 await apiCall('/auth/register', 'POST', {
-                    fullName, username, email, phone, password
+                    fullName, username, email, phone, password, role
                 });
 
                 showToast('Đăng ký thành công! Đang chuyển hướng đăng nhập...', 'success');
@@ -122,4 +149,5 @@
         });
     </script>
 </body>
+
 </html>

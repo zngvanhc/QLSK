@@ -21,6 +21,7 @@ public class RegistrationController {
     private final RegistrationService registrationService;
 
     @PostMapping("/registrations")
+    @PreAuthorize("hasRole('ATTENDEE')")
     public ResponseEntity<TicketDto> registerEvent(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody RegisterEventRequest request) {

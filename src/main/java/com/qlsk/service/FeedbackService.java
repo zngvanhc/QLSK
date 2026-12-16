@@ -30,7 +30,9 @@ public class FeedbackService {
                 .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
 
         // Check if event has ended or completed
-        if (LocalDateTime.now().isBefore(event.getEndTime()) && event.getStatus() != EventStatus.COMPLETED) {
+        boolean isEnded = (event.getEndTime() != null && LocalDateTime.now().isAfter(event.getEndTime()))
+                || event.getStatus() == EventStatus.COMPLETED;
+        if (!isEnded) {
             throw new RuntimeException("Chỉ có thể đánh giá sau khi sự kiện kết thúc!");
         }
 
@@ -39,24 +41,36 @@ public class FeedbackService {
                 event.getId(), user.getId(), RegistrationStatus.CONFIRMED)
                 .orElseThrow(() -> new RuntimeException("Bạn chưa đăng ký tham gia sự kiện này!"));
 
-        // Check if attendee was checked in (tham dự thực tế)
-        if (!checkInRepository.existsByRegistrationId(registration.getId())) {
+        // Check if attendee was checked in (tham dự thực tế) hoặc sự kiện đã hoàn thành
+        boolean hasCheckedIn = checkInRepository.existsByRegistrationId(registration.getId());
+        if (!hasCheckedIn && event.getStatus() != EventStatus.COMPLETED) {
             throw new RuntimeException("Chỉ người tham gia đã được ghi nhận Check-in thực tế mới có thể đánh giá sự kiện!");
         }
 
-        // Check if already reviewed
-        if (feedbackRepository.existsByEventIdAndUserId(event.getId(), user.getId())) {
-            throw new RuntimeException("Bạn đã gửi đánh giá cho sự kiện này rồi!");
+        // Check if already reviewed -> update existing or create new
+        Feedback feedback = feedbackRepository.findByEventIdAndUserId(event.getId(), user.getId())
+                .orElse(null);
+
+        if (feedback != null) {
+            feedback.setRating(request.getRating());
+            feedback.setComment(request.getComment());
+        } else {
+            feedback = Feedback.builder()
+                    .event(event)
+                    .user(user)
+                    .rating(request.getRating())
+                    .comment(request.getComment())
+                    .build();
         }
 
-        Feedback feedback = Feedback.builder()
-                .event(event)
-                .user(user)
-                .rating(request.getRating())
-                .comment(request.getComment())
-                .build();
-
         return toDto(feedbackRepository.save(feedback));
+    }
+
+    @Transactional(readOnly = true)
+    public FeedbackResponseDto getMyFeedback(Long userId, Long eventId) {
+        return feedbackRepository.findByEventIdAndUserId(eventId, userId)
+                .map(this::toDto)
+                .orElse(null);
     }
 
     @Transactional(readOnly = true)

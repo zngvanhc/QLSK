@@ -42,13 +42,18 @@ async function apiCall(endpoint, method = 'GET', data = null) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             if (!window.location.pathname.includes('login.html')) {
-                window.location.href = '/login.html?expired=true';
+                window.top.location.href = '/login.html?expired=true';
             }
             throw new Error((result && result.message) ? result.message : 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
         }
 
+        if (response.status === 403) {
+            throw new Error((result && result.message) ? result.message : 'Bạn không có quyền truy cập chức năng này (HTTP 403 Forbidden). Vui lòng đăng nhập bằng tài khoản Quản Trị Viên (Admin).');
+        }
+
         if (!response.ok) {
-            throw new Error((result && result.message) ? result.message : 'Đã xảy ra lỗi trong quá trình xử lý');
+            const errorMsg = (result && (result.message || result.error)) ? (result.message || result.error) : `Lỗi máy chủ (HTTP ${response.status})`;
+            throw new Error(errorMsg);
         }
 
         return result;
@@ -59,6 +64,13 @@ async function apiCall(endpoint, method = 'GET', data = null) {
 }
 
 // Toast Notifications
+const toastVariants = {
+    success: { label: 'Thành công', icon: '✓' },
+    error: { label: 'Lỗi', icon: '!' },
+    warning: { label: 'Lưu ý', icon: '!' },
+    info: { label: 'Thông báo', icon: 'i' },
+};
+
 function showToast(message, type = 'info') {
     let container = document.getElementById('toast-container');
     if (!container) {
@@ -67,25 +79,30 @@ function showToast(message, type = 'info') {
         document.body.appendChild(container);
     }
 
+    const variant = Object.hasOwn(toastVariants, type) ? type : 'info';
+    const { label, icon } = toastVariants[variant];
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
+    toast.className = `toast toast-${variant}`;
     toast.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span>${message}</span>
-            <button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;margin-left:8px;">&times;</button>
+        <span class="toast-icon" aria-hidden="true">${icon}</span>
+        <div class="toast-content" role="${variant === 'error' ? 'alert' : 'status'}">
+            <strong class="toast-title">${label}</strong>
+            <p class="toast-message"></p>
         </div>
+        <button type="button" class="toast-close" aria-label="Đóng thông báo">&times;</button>
     `;
 
+    toast.querySelector('.toast-message').textContent = message;
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
     container.appendChild(toast);
-    setTimeout(() => {
-        if (toast.parentElement) toast.remove();
-    }, 4000);
+    setTimeout(() => toast.remove(), 3000);
 }
 
 // Formatters
 function formatCurrency(amount) {
-    if (amount == null) return '0 ₫';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
+        .format(amount ?? 0)
+        .replace('₫', 'đ');
 }
 
 function formatDateTime(dateStr) {

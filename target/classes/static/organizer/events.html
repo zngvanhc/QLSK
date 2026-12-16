@@ -7,6 +7,7 @@
     <title>Quản Lý Sự Kiện - Ban Tổ Chức</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/organizer-home.js" defer></script>
     <style>
         .table-wrapper {
             overflow-x: auto;
@@ -22,6 +23,25 @@
         #events-table th,
         #events-table td {
             padding: 0.85rem 0.65rem;
+        }
+
+        .event-time-range {
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .event-management-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            width: min(30rem, 100%);
+        }
+
+        .event-management-controls .form-control {
+            flex: 1 1 15rem;
+            min-width: 0;
+            padding: 0.55rem 0.9rem;
         }
 
         /* MODAL STYLES */
@@ -151,7 +171,7 @@
             color: var(--text-primary);
             background-color: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 5px;
             outline: none;
             transition: all 0.2s ease;
             box-sizing: border-box;
@@ -167,6 +187,15 @@
         #event-create-modal .form-control:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        #events-table .badge {
+            background: transparent;
+            padding: 0;
+        }
+
+        #events-table .badge.badge-completed {
+            color: #b91c1c;
         }
 
         @media (max-width: 640px) {
@@ -196,17 +225,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">BTC</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
-                <li><a href="/organizer/index.html">Tổng quan</a></li>
                 <li><a href="/organizer/events.html" class="active">Quản lý sự kiện</a></li>
                 <li><a href="/organizer/event-list.html">Danh sách sự kiện</a></li>
                 <li><a href="/organizer/checkin.html">Check-in Mã QR</a></li>
                 <li><a href="/organizer/reports.html">Báo cáo và thống kê</a></li>
-                <li><a href="/organizer/profile.html">Thông tin cá nhân</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="#thong-tin-ca-nhan" data-embedded-page="/organizer/profile.html">Thông tin cá nhân</a></li>
+                <li><a href="#trang-chu" data-embedded-page="/">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -215,10 +242,10 @@
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
-                <h1 class="page-title">Quản Lý Sự Kiện</h1>
-                <div id="user-name-display" style="font-weight:600; color:var(--primary);">Ban Tổ Chức</div>
+                <h1 class="page-title">Trang Ban Tổ Chức</h1>
+                <div id="user-name-display" class="dashboard-user-name">Ban Tổ Chức</div>
             </div>
 
             <div class="content-body">
@@ -229,19 +256,13 @@
                             <h2 style="font-size:1.25rem; font-weight:800;">Quản Lý Sự Kiện</h2>
                             <p style="font-size:0.875rem; color:var(--text-secondary);">Quản lý danh sách sự kiện và cập nhật thông tin sự kiện.</p>
                         </div>
-                        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
-                            <select id="filter-event-status" class="form-control"
-                                style="padding:0.55rem 0.9rem; border-radius:8px; cursor:pointer;"
-                                onchange="filterEventsTable()">
-                                <option value="">Tất cả trạng thái</option>
-                                <option value="DRAFT">Chờ duyệt (Nháp)</option>
-                                <option value="OPEN_FOR_REGISTRATION">Đang mở đăng ký</option>
-                                <option value="FULL">Đã đủ chỗ</option>
-                                <option value="ONGOING">Đang diễn ra</option>
-                                <option value="COMPLETED">Đã kết thúc</option>
-                            </select>
+                        <div class="event-management-controls">
+                            <input type="search" id="search-event-management" class="form-control"
+                                placeholder="Tìm theo tên, danh mục hoặc địa điểm..."
+                                aria-label="Tìm sự kiện theo tên, danh mục hoặc địa điểm"
+                                oninput="filterEventsTable()">
                             <button type="button" onclick="openCreateEventModal()" class="btn btn-primary btn-sm"
-                                style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1rem; border-radius:8px; font-weight:600; cursor:pointer; white-space:nowrap;">
+                                style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1rem; border-radius:5px; font-weight:600; cursor:pointer; white-space:nowrap;">
                                 <span style="font-size:1.1rem; line-height:1;">+</span> Tạo sự kiện mới
                             </button>
                         </div>
@@ -251,13 +272,13 @@
                         <table class="data-table" id="events-table">
                             <thead>
                                 <tr>
+                                    <th scope="col" class="event-list-index">STT</th>
                                     <th>Tên Sự Kiện</th>
                                     <th>Danh Mục</th>
-                                    <th>Ban Tổ Chức</th>
                                     <th>Thời Gian</th>
                                     <th style="text-align:center;">Chỗ Ngồi / Đăng Ký</th>
                                     <th style="text-align:center;">Trạng Thái</th>
-                                    <th style="text-align:center; min-width:180px;">Hành Động</th>
+                                    <th style="text-align:center;">Hành Động</th>
                                 </tr>
                             </thead>
                             <tbody id="approval-table-body">
@@ -284,18 +305,18 @@
             <form id="event-create-form" onsubmit="handleCreateEvent(event)">
                 <div class="modal-body modal-body-scrollable">
                     <div class="form-group">
-                        <label for="create-event-title">Tên sự kiện *</label>
+                        <label for="create-event-title">Tên sự kiện</label>
                         <input type="text" id="create-event-title" class="form-control"
                             placeholder="Ví dụ: Hội Thảo Trí Tuệ Nhân Tạo & Chuyển Đổi Số 2026" required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="create-event-category">Danh mục sự kiện *</label>
+                            <label for="create-event-category">Danh mục sự kiện</label>
                             <select id="create-event-category" class="form-control" required></select>
                         </div>
                         <div class="form-group">
-                            <label for="create-event-location">Địa điểm tổ chức *</label>
+                            <label for="create-event-location">Địa điểm tổ chức</label>
                             <input type="text" id="create-event-location" class="form-control"
                                 placeholder="Hội trường A, Tầng 3..." required>
                         </div>
@@ -303,18 +324,18 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="create-event-start">Thời gian bắt đầu *</label>
+                            <label for="create-event-start">Thời gian bắt đầu</label>
                             <input type="datetime-local" id="create-event-start" class="form-control" required>
                         </div>
                         <div class="form-group">
-                            <label for="create-event-end">Thời gian kết thúc *</label>
+                            <label for="create-event-end">Thời gian kết thúc</label>
                             <input type="datetime-local" id="create-event-end" class="form-control" required>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="create-event-max">Số lượng người tham gia tối đa *</label>
+                            <label for="create-event-max">Số lượng người tham gia tối đa</label>
                             <input type="number" id="create-event-max" class="form-control" min="1" value="50" required>
                         </div>
                         <div class="form-group">
@@ -340,7 +361,7 @@
                         <div id="create-event-banner-preview-box" style="margin-top:0.75rem; display:none;">
                             <div style="position:relative; display:inline-block; max-width:100%;">
                                 <img id="create-event-banner-preview" src="" alt="Banner Preview"
-                                    style="max-height:160px; max-width:100%; border-radius:8px; border:1px solid var(--border-color); object-fit:cover; display:block;">
+                                    style="max-height:160px; max-width:100%; border-radius:5px; border:1px solid var(--border-color); object-fit:cover; display:block;">
                                 <button type="button" onclick="removeCreateBanner()"
                                     style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:26px; height:26px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;"
                                     title="Xóa ảnh">✕</button>
@@ -349,7 +370,7 @@
                     </div>
 
                     <!-- SEAT CONFIGURATION -->
-                    <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:1.25rem; margin-bottom:1.5rem;">
+                    <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:5px; padding:1.25rem; margin-bottom:1.5rem;">
                         <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; cursor:pointer;">
                             <input type="checkbox" id="create-hasSeatMap" onchange="toggleCreateSeatMapInputs(this.checked)">
                             Áp dụng Sơ đồ Chọn Ghế Ngồi Cố Định (Seat Map)
@@ -398,18 +419,18 @@
                     <input type="hidden" id="edit-event-id">
 
                     <div class="form-group">
-                        <label for="edit-event-title">Tên sự kiện *</label>
+                        <label for="edit-event-title">Tên sự kiện</label>
                         <input type="text" id="edit-event-title" class="form-control" placeholder="Tên sự kiện"
                             required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-category">Danh mục *</label>
+                            <label for="edit-event-category">Danh mục</label>
                             <select id="edit-event-category" class="form-control" required></select>
                         </div>
                         <div class="form-group">
-                            <label for="edit-event-status">Trạng thái *</label>
+                            <label for="edit-event-status">Trạng thái</label>
                             <select id="edit-event-status" class="form-control" required>
                                 <option value="DRAFT">Chờ duyệt (Nháp)</option>
                                 <option value="OPEN_FOR_REGISTRATION">Đang mở đăng ký</option>
@@ -423,24 +444,24 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-start">Thời gian bắt đầu *</label>
+                            <label for="edit-event-start">Thời gian bắt đầu</label>
                             <input type="datetime-local" id="edit-event-start" class="form-control" required>
                         </div>
                         <div class="form-group">
-                            <label for="edit-event-end">Thời gian kết thúc *</label>
+                            <label for="edit-event-end">Thời gian kết thúc</label>
                             <input type="datetime-local" id="edit-event-end" class="form-control" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="edit-event-location">Địa điểm tổ chức *</label>
+                        <label for="edit-event-location">Địa điểm tổ chức</label>
                         <input type="text" id="edit-event-location" class="form-control" placeholder="Địa chỉ sự kiện"
                             required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="edit-event-max">Số lượng người tham gia tối đa *</label>
+                            <label for="edit-event-max">Số lượng người tham gia tối đa</label>
                             <input type="number" id="edit-event-max" class="form-control" min="1" required>
                         </div>
                         <div class="form-group">
@@ -466,7 +487,7 @@
                         <div id="edit-event-banner-preview-box" style="margin-top:0.75rem; display:none;">
                             <div style="position:relative; display:inline-block; max-width:100%;">
                                 <img id="edit-event-banner-preview" src="" alt="Banner Preview"
-                                    style="max-height:160px; max-width:100%; border-radius:8px; border:1px solid var(--border-color); object-fit:cover; display:block;">
+                                    style="max-height:160px; max-width:100%; border-radius:5px; border:1px solid var(--border-color); object-fit:cover; display:block;">
                                 <button type="button" onclick="removeAdminBanner()"
                                     style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:26px; height:26px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;"
                                     title="Xóa ảnh">✕</button>
@@ -508,13 +529,8 @@
 
         async function loadEvents() {
             try {
-                const user = getUser();
-                if (user) {
-                    document.getElementById('user-name-display').textContent = `Ban Tổ Chức: ${user.fullName || user.username}`;
-                }
-
                 allEventsData = await apiCall('/organizer/events/my');
-                renderEventsTable(allEventsData);
+                filterEventsTable();
             } catch (err) {
                 showToast(err.message, 'error');
             }
@@ -529,19 +545,22 @@
                 return;
             }
 
-            tbody.innerHTML = events.map(e => {
+            tbody.innerHTML = events.map((e, index) => {
                 const safeTitle = (e.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
                 return `
                     <tr>
+                        <td class="event-list-index">${index + 1}</td>
                         <td><strong>${e.title}</strong></td>
                         <td>${e.categoryName || '-'}</td>
-                        <td>${e.organizerName || '-'}</td>
-                        <td style="font-size:0.85rem;">${formatDateTime(e.startTime)}</td>
+                        <td class="event-time-range">
+                            <div>${formatDateTime(e.startTime) || '–'}</div>
+                            <div>${formatDateTime(e.endTime) || '–'}</div>
+                        </td>
                         <td style="text-align:center;"><strong>${e.registeredAttendees}</strong> / ${e.maxAttendees}</td>
                         <td style="text-align:center;"><span class="badge ${getStatusBadge(e.status)}">${e.statusText}</span></td>
                         <td style="text-align:center;">
-                            <div style="display:inline-flex; gap:0.4rem; align-items:center; justify-content:center; flex-wrap:wrap;">
+                            <div class="table-actions">
                                 <button onclick="openEditEventModal(${e.id})" class="btn btn-outline btn-sm">Sửa</button>
                                 <button onclick="deleteEvent(${e.id}, '${safeTitle}')" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);">Xóa</button>
                             </div>
@@ -552,12 +571,12 @@
         }
 
         function filterEventsTable() {
-            const status = document.getElementById('filter-event-status').value;
-            if (!status) {
-                renderEventsTable(allEventsData);
-            } else {
-                renderEventsTable(allEventsData.filter(e => e.status === status));
-            }
+            const keyword = document.getElementById('search-event-management').value.trim().toLowerCase();
+            const filteredEvents = keyword ? allEventsData.filter(event =>
+                [event.title, event.categoryName, event.location]
+                    .some(value => value?.toLowerCase().includes(keyword))
+            ) : allEventsData;
+            renderEventsTable(filteredEvents);
         }
 
         function getStatusBadge(status) {
@@ -648,7 +667,7 @@
                 bannerInput.value = data.url;
                 previewImg.src = data.url;
                 previewBox.style.display = 'block';
-                statusEl.textContent = '✅ Đã tải ảnh lên thành công';
+                statusEl.textContent = 'Đã tải ảnh lên thành công';
                 statusEl.style.color = '#10b981';
             } catch (err) {
                 statusEl.textContent = '❌ ' + err.message;
@@ -804,7 +823,7 @@
                 bannerInput.value = data.url;
                 previewImg.src = data.url;
                 previewBox.style.display = 'block';
-                statusEl.textContent = '✅ Đã tải ảnh lên';
+                statusEl.textContent = 'Đã tải ảnh lên';
                 statusEl.style.color = '#10b981';
             } catch (err) {
                 statusEl.textContent = '❌ ' + err.message;

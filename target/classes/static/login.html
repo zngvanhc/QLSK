@@ -43,8 +43,7 @@
     <nav class="navbar">
         <div class="nav-container">
             <a href="/" class="brand">
-                <span class="brand-badge">QLSK</span>
-                EventHub Pro
+                Event Manager
             </a>
             <div id="nav-auth" class="nav-auth"></div>
         </div>
@@ -116,7 +115,7 @@
                     } else if (res.role === 'ROLE_ADMIN') {
                         window.location.href = '/admin/index.html';
                     } else if (res.role === 'ROLE_ORGANIZER') {
-                        window.location.href = '/organizer/index.html';
+                        window.location.href = '/organizer/events.html';
                     } else {
                         window.location.href = '/';
                     }

@@ -7,6 +7,7 @@
     <title>Tạo Sự Kiện Mới - Ban Tổ Chức</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/organizer-home.js" defer></script>
     <style>
         .form-row {
             display: grid;
@@ -45,17 +46,15 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <span class="brand-badge">BTC</span>
                 Event Manager
             </div>
             <ul class="sidebar-menu">
-                <li><a href="/organizer/index.html">Tổng quan</a></li>
                 <li><a href="/organizer/events.html">Quản lý sự kiện</a></li>
                 <li><a href="/organizer/event-list.html">Danh sách sự kiện</a></li>
                 <li><a href="/organizer/checkin.html">Check-in Mã QR</a></li>
                 <li><a href="/organizer/reports.html">Báo cáo và thống kê</a></li>
-                <li><a href="/organizer/profile.html">Thông tin cá nhân</a></li>
-                <li><a href="/">Xem trang chủ</a></li>
+                <li><a href="#thong-tin-ca-nhan" data-embedded-page="/organizer/profile.html">Thông tin cá nhân</a></li>
+                <li><a href="#trang-chu" data-embedded-page="/">Xem trang chủ</a></li>
                 <li style="margin-top: 0.5rem;">
                     <button onclick="logout()" class="btn btn-outline btn-sm"
                         style="color:white; border-color:#334155; width:100%; padding:0.65rem 1rem;">Đăng xuất</button>
@@ -64,27 +63,29 @@
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content dashboard-fixed-main">
             <div class="top-bar">
-                <h1 class="page-title">Khởi Tạo Sự Kiện Mới</h1>
+                <h1 class="page-title">Trang Ban Tổ Chức</h1>
+                <div id="user-name-display" class="dashboard-user-name">Ban Tổ Chức</div>
             </div>
 
             <div class="content-body">
                 <div class="card" style="max-width:860px; margin:0 auto;">
+                    <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:1rem;">Khởi Tạo Sự Kiện Mới</h2>
                     <form id="event-create-form">
                         <div class="form-group" style="margin-bottom:1.25rem;">
-                            <label for="title">Tên sự kiện *</label>
+                            <label for="title">Tên sự kiện</label>
                             <input type="text" id="title" class="form-control"
                                 placeholder="Ví dụ: Hội Thảo Trí Tuệ Nhân Tạo & Chuyển Đổi Số 2026" required>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="category">Danh mục sự kiện *</label>
+                                <label for="category">Danh mục sự kiện</label>
                                 <select id="category" class="form-control" required></select>
                             </div>
                             <div class="form-group">
-                                <label for="location">Địa điểm tổ chức *</label>
+                                <label for="location">Địa điểm tổ chức</label>
                                 <input type="text" id="location" class="form-control"
                                     placeholder="Hội trường A, Tầng 3..." required>
                             </div>
@@ -92,18 +93,18 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="startTime">Thời gian bắt đầu *</label>
+                                <label for="startTime">Thời gian bắt đầu</label>
                                 <input type="datetime-local" id="startTime" class="form-control" required>
                             </div>
                             <div class="form-group">
-                                <label for="endTime">Thời gian kết thúc *</label>
+                                <label for="endTime">Thời gian kết thúc</label>
                                 <input type="datetime-local" id="endTime" class="form-control" required>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="maxAttendees">Số lượng người tham gia tối đa *</label>
+                                <label for="maxAttendees">Số lượng người tham gia tối đa</label>
                                 <input type="number" id="maxAttendees" class="form-control" min="1" value="50" required>
                             </div>
                             <div class="form-group">
@@ -130,7 +131,7 @@
                             <div id="event-banner-preview-box" style="margin-top:0.6rem; display:none;">
                                 <div style="position:relative; display:inline-block;">
                                     <img id="event-banner-preview" src="" alt="Banner Preview"
-                                        style="max-height:140px; border-radius:6px; border:1px solid var(--border-color); object-fit:cover; display:block;">
+                                        style="max-height:140px; border-radius:5px; border:1px solid var(--border-color); object-fit:cover; display:block;">
                                     <button type="button" onclick="removeBanner()"
                                         style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;"
                                         title="Xóa ảnh">✕</button>
@@ -140,7 +141,7 @@
 
                         <!-- SEAT CONFIGURATION -->
                         <div
-                            style="background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:1.25rem; margin-bottom:1.5rem;">
+                            style="background:#f8fafc; border:1px solid var(--border-color); border-radius:5px; padding:1.25rem; margin-bottom:1.5rem;">
                             <label
                                 style="display:flex; align-items:center; gap:0.5rem; font-weight:700; cursor:pointer;">
                                 <input type="checkbox" id="hasSeatMap" onchange="toggleSeatMapInputs(this.checked)">
@@ -233,7 +234,7 @@
                 bannerInput.value = data.url;
                 previewImg.src = data.url;
                 previewBox.style.display = 'block';
-                statusEl.textContent = '✅ Đã tải ảnh lên';
+                statusEl.textContent = 'Đã tải ảnh lên';
                 statusEl.style.color = '#10b981';
             } catch (err) {
                 statusEl.textContent = '❌ ' + err.message;
